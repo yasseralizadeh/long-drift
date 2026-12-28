@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Long Drift</title>
+<meta name="claude:search" content="A slow, immersive flight through nature for a VR headset or a flat screen: jungle, mountains, grass, underwater, the microscopic world, orbit and deep space, then back again. Pick a place, pick one of seven generated soundscapes, or let the whole journey run. Ambient, hypnotic, a relaxation and WebXR experience.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--dim:rgba(255,255,255,.76);--glass:rgba(8,16,20,.6);--on:#ffd9a0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#10201f;color:var(--ink);font:16px/1.45 "Albert Sans",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%!important;height:100%!important;touch-action:none}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:22px;padding:8px 18px;background:rgba(255,255,255,.14);cursor:pointer;text-align:left}
+button:hover{background:rgba(255,255,255,.24)} :focus-visible{outline:2px solid var(--on);outline-offset:2px}
+button[aria-pressed=true]{background:var(--on);color:#1d1408}
+</style>
+</head>
+<body>
+<style>
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:max(24px,5vw);background:linear-gradient(transparent 30%,rgba(6,14,16,.72));transition:opacity .8s;z-index:2}
+#intro h1{font-weight:500;font-size:clamp(42px,9vw,84px);line-height:1;letter-spacing:-.02em;margin:0}
+#intro p{margin:0;max-width:46ch;color:var(--dim);font-size:17px}
+#intro .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px} #intro .go button{padding:12px 24px;border-radius:26px;font-weight:600}
+.main{background:var(--on);color:#1d1408} .main:hover{background:#ffe6c0} button:disabled{opacity:.55;cursor:default}
+.gone{opacity:0;pointer-events:none} .gone *{pointer-events:none}
+</style>
+<section id="intro">
+  <h1>Long Drift</h1>
+  <p>Fly over a jungle, down into the grass, through water and living cells, then up past the sky. Everything moves by itself.</p>
+  <div class="go"><button id="begin" class="main" disabled>Loading 0%</button><button id="vr0" hidden>Enter VR</button></div>
+  <p id="xrnote" style="font-size:14px"></p>
+</section>
+<style>
+#panel{position:fixed;left:0;right:0;bottom:0;padding:14px max(16px,3vw) 18px;background:var(--glass);backdrop-filter:blur(14px);transition:opacity .6s;z-index:1;display:grid;gap:10px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px} .row button{flex:none}
+.lab{font-size:14px;color:var(--dim);margin:0}
+.foot{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center} .foot label{display:flex;gap:10px;align-items:center;font-size:14px;flex:1 1 150px;max-width:260px} input[type=range]{flex:1;accent-color:var(--on);height:44px}
+@media(max-width:600px){#panel{gap:6px;padding:10px 14px 14px}}
+</style>
+<section id="panel" class="gone">
+  <p class="lab" id="lPlace">Place</p><div class="row" id="places" role="group" aria-labelledby="lPlace"></div>
+  <p class="lab" id="lSound">Sound</p><div class="row" id="sounds" role="group" aria-labelledby="lSound"></div>
+  <div class="foot"><label>Music <input id="vm" type="range" min="0" max="1" step=".01" value=".75"></label><label>Nature <input id="vn" type="range" min="0" max="1" step=".01" value=".6"></label><label>Pace <input id="pace" type="range" min=".4" max="1.4" step=".05" value="1"></label><button id="hold" aria-pressed="false">Pause</button><button id="vr1" hidden>Enter VR</button></div>
+</section>
+<script type="module">
+import { THREE, G, ss } from './kit.js';
+import { buildWorld } from './world.js';
+import { Sound, SOUNDS } from './sound.js';
+
+const $ = id => document.getElementById(id);
+const headset = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent), phone = /Mobi|Android|iPhone/i.test(navigator.userAgent) && !headset;
+const params = new URLSearchParams(location.search), quality = +params.get('q') || (headset ? .5 : phone ? .5 : 1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.3 : 1.5)); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 1, .05, 9000), rig = new THREE.Group(); rig.add(camera); scene.add(rig);
+const snd = new Sound();
+
+// veil: a soft colour that covers each crossing, so there is never a hard cut
+const veil = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 16), new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color() }, a: { value: 1 } }, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 c;uniform float a;void main(){gl_FragColor=vec4(c,a);}', transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide }));
+veil.renderOrder = 999; veil.frustumCulled = false; rig.add(veil);
+
+// a small caption that appears in the headset when something changes
+const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128; const cx = cv.getContext('2d'), ct = new THREE.CanvasTexture(cv);
+const cap = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .1375), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthTest: false, depthWrite: false })); cap.renderOrder = 1000; cap.visible = false; rig.add(cap); let capT = 0;
+function caption(s) { cx.clearRect(0, 0, 1024, 128); cx.font = '500 46px "Albert Sans",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; const w = cx.measureText(s).width + 80; cx.fillStyle = 'rgba(8,16,20,.62)'; cx.beginPath(); cx.roundRect(512 - w / 2, 20, w, 88, 44); cx.fill(); cx.fillStyle = '#fff'; cx.fillText(s, 512, 66); ct.needsUpdate = true; capT = 3.2; }
+
+let W, cur = 0, k = 0, journey = true, running = true, begun = false, fade = 0, want = null, pace = 1, clock = 0;
+const veilC = new THREE.Color(0xf3dcc0);
+function show(i, at = 0) {
+  W.places.forEach((p, j) => p.group.visible = j === i); cur = i; k = at; W.places[i].enter(); snd.setPlace(W.places[i].id); fade = 0; mark();
+}
+function goto(i, stay) { journey = !stay; want = i; veilC.set(W.places[i].veil); mark(i); }
+function mark(i = cur) { [...$('places').children].forEach((b, j) => b.setAttribute('aria-pressed', journey ? j === 0 : j === i + 1)); [...$('sounds').children].forEach((b, j) => b.setAttribute('aria-pressed', SOUNDS[j].id === snd.scape)); }
+function sound(j) { snd.setScape(SOUNDS[j].id); mark(want ?? cur); if (renderer.xr.isPresenting) caption('Sound: ' + SOUNDS[j].name); }
+
+const v = new THREE.Vector3(), f = new THREE.Vector3(), up = new THREE.Vector3(), qn = new THREE.Quaternion(); let last = 0, yaw = 0, pit = 0, tp = 0;
+function step(dt) {
+  const p = W.places[cur], VIS = 3;
+  if (running) { clock += dt * pace; k += dt * pace / p.dur; }
+  G.uTime.value = clock;
+  // veil in and out
+  const left = (1 - k) * p.dur / pace; let a;
+  if (want !== null) { fade += dt; a = Math.max(veil.material.uniforms.a.value, ss(0, 1.2, fade)); if (a >= .999) { const w = want; want = null; show(w); } }
+  else {
+    a = Math.max(1 - ss(0, VIS, k * p.dur / pace), 1 - ss(0, VIS, left));
+    if (left < VIS) veilC.set(p.veil);
+    if (k >= 1) { a = 1; show(journey ? (cur + 1) % W.places.length : cur); }
+  }
+  veil.material.uniforms.a.value = a; veil.material.uniforms.c.value.copy(veilC); veil.visible = a > .001; veil.position.copy(camera.position);
+  const q = W.places[cur]; q.update(running ? dt * pace : 0, Math.min(k, 1), clock, rig);
+  if (!renderer.xr.isPresenting) { tp += ((q.pitch || 0) - tp) * Math.min(1, dt * .5); camera.position.set(0, 0, 0); camera.rotation.set(pit + tp, yaw, 0, 'YXZ'); }
+  rig.updateMatrixWorld(true); G.uCam.value.copy(rig.position).add(camera.position); W.dome.position.copy(rig.position); q.setPx?.(renderer.xr.isPresenting ? 1500 : renderer.domElement.height * .9);
+  if (capT > 0) { capT -= dt; cap.visible = capT > 0 && renderer.xr.isPresenting; cap.material.opacity = Math.min(1, capT); f.set(0, 0, -1).applyQuaternion(camera.quaternion); cap.position.copy(camera.position).addScaledVector(f, 1.6); cap.position.y -= .28; cap.lookAt(v.copy(camera.position).add(rig.position)); }
+  camera.getWorldQuaternion(qn); snd.listen(v, f.set(0, 0, -1).applyQuaternion(qn), up.set(0, 1, 0).applyQuaternion(qn));
+}
+// keep motion smooth: if frames run late for a while, thin out the scenery of this place a little
+let slow = 0, seen = 0; const thin = {};
+function adapt(dt) {
+  if (dt > .2) return; seen++; if (dt > (renderer.xr.isPresenting ? 1 / 62 : 1 / 34)) slow++;
+  if (seen < 90) return; const late = slow / seen; seen = slow = 0; const d = thin[cur] ?? 1;
+  if (late > .25 && d > .3) { thin[cur] = d * .82; W.places[cur].group.traverse(o => { if (o.userData.n) o.geometry.instanceCount = Math.max(3, Math.round(o.userData.n * thin[cur])); }); }
+}
+function frame(t) { const raw = (t - last) / 1000 || .016, dt = Math.min(.05, raw); last = t; if (W) { if (begun) adapt(raw); step(dt); renderer.render(scene, camera); } }
+function size() { if (renderer.xr.isPresenting) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 82 : 68; camera.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+
+// drag to look around on a flat screen
+let drag = null; const cvs = renderer.domElement;
+cvs.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pit]; cvs.setPointerCapture(e.pointerId); wake(); });
+cvs.addEventListener('pointermove', e => { if (drag) { yaw = drag[2] + (e.clientX - drag[0]) * .0032; pit = Math.max(-1.3, Math.min(1.3, drag[3] + (e.clientY - drag[1]) * .0032)); } });
+cvs.addEventListener('pointerup', () => drag = null); cvs.addEventListener('pointercancel', () => drag = null);
+let idle; function wake() { if (!begun) return; $('panel').classList.remove('gone'); clearTimeout(idle); idle = setTimeout(() => { if (!$('panel').matches(':hover,:focus-within')) $('panel').classList.add('gone'); }, 6000); }
+addEventListener('pointermove', wake); addEventListener('keydown', wake); $('panel').addEventListener('pointerdown', wake);
+
+function begin() { if (begun) return; begun = true; snd.start(); k = 0; W.places[cur].enter(); $('intro').classList.add('gone'); setTimeout(() => $('intro').hidden = true, 900); wake(); }
+$('begin').onclick = begin;
+$('vm').oninput = $('vn').oninput = () => snd.setMix(+$('vm').value, +$('vn').value); $('pace').oninput = e => pace = +e.target.value;
+$('hold').onclick = () => { running = !running; $('hold').textContent = running ? 'Pause' : 'Resume'; $('hold').setAttribute('aria-pressed', !running); };
+document.addEventListener('visibilitychange', () => { if (begun && !renderer.xr.isPresenting) snd.pause(document.hidden); });
+
+// ---- headset
+async function enterVR() {
+  begin();
+  try {
+    const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+    renderer.xr.setFramebufferScaleFactor(1); await renderer.xr.setSession(s); renderer.xr.setFoveation(1); rig.rotation.set(0, 0, 0); pit = yaw = 0;
+    if (s.supportedFrameRates && s.updateTargetFrameRate) s.updateTargetFrameRate(72).catch(() => {});
+    s.addEventListener('select', () => sound((SOUNDS.findIndex(x => x.id === snd.scape) + 1) % SOUNDS.length));   // trigger or pinch: next sound
+    s.addEventListener('squeeze', () => { const n = ((want ?? cur) + 1) % W.places.length; goto(n, false); caption(W.places[n].name); }); // grip: skip ahead
+    s.addEventListener('visibilitychange', () => snd.pause(s.visibilityState === 'hidden'));
+    s.addEventListener('end', () => { snd.pause(false); size(); });
+    caption('Trigger: next sound    Grip: next place');
+  } catch (e) { $('xrnote').textContent = 'VR did not start: ' + e.message; console.warn(e); }
+}
+$('vr0').onclick = $('vr1').onclick = enterVR;
+async function checkXR() {
+  let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) {}
+  $('vr0').hidden = $('vr1').hidden = !ok; if (ok) { $('vr0').className = 'main'; $('begin').className = ''; }
+  $('xrnote').textContent = ok ? 'In VR: trigger changes the sound, grip skips to the next place. Best seated.' : headset ? 'This page is not allowed to start VR here. Open the hosted link in the headset browser.' : 'Flat preview. Drag to look around; headphones help.';
+}
+
+W = await (async () => { const w = await buildWorld(quality, p => $('begin').textContent = `Loading ${Math.round(p * 100)}%`); return w; })();
+scene.add(W.dome, ...W.places.map(p => p.group));
+$('places').innerHTML = ['Full journey', ...W.places.map(p => p.name)].map((n, i) => `<button data-i="${i}">${n}</button>`).join('');
+$('sounds').innerHTML = SOUNDS.map((s, i) => `<button data-i="${i}" title="${s.note}">${s.name}</button>`).join('');
+$('places').onclick = e => { const b = e.target.closest('button'); if (b) { const i = +b.dataset.i; i ? goto(i - 1, true) : goto(cur, false); } };
+$('sounds').onclick = e => { const b = e.target.closest('button'); if (b) sound(+b.dataset.i); };
+show(0);
+// compile every shader now, so nothing stutters mid-flight
+W.places.forEach(p => p.group.visible = true); renderer.compile(scene, camera); W.places.forEach((p, i) => p.group.visible = i === cur);
+$('begin').disabled = false; $('begin').textContent = headset ? 'Watch flat' : 'Begin'; checkXR();
+window.drift = { renderer, scene, camera, W, snd, show, step, get state() { return { cur, k, journey, clock }; }, jump(i, at) { show(i, at); want = null; running = true; for (let n = 0; n < 40; n++) step(.05); }, draw() { renderer.render(scene, camera); } };
+if (!params.has('still')) renderer.setAnimationLoop(frame);
+</script>
+</body>
+</html>
