@@ -1,14 +1,14 @@
-import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798518044';
-import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798518044';
-import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798518044';
-import { buildSea } from './sea.js?v=1798518044';
-import { buildMicro } from './micro.js?v=1798518044';
-import { buildSpace } from './space.js?v=1798518044';
-import { PHOTO } from './photos.js?v=1798518044';
-import { bitmap, bmpTexture } from './earth.js?v=1798518044';
-import { noiseTexture } from './kit.js?v=1798518044';
-import { Sound, SOUNDS } from './sound.js?v=1798518044';
-import { CITIES } from './cities.js?v=1798518044';
+import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798518500';
+import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798518500';
+import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798518500';
+import { buildSea } from './sea.js?v=1798518500';
+import { buildMicro } from './micro.js?v=1798518500';
+import { buildSpace } from './space.js?v=1798518500';
+import { PHOTO } from './photos.js?v=1798518500';
+import { bitmap, bmpTexture } from './earth.js?v=1798518500';
+import { noiseTexture } from './kit.js?v=1798518500';
+import { Sound, SOUNDS } from './sound.js?v=1798518500';
+import { CITIES } from './cities.js?v=1798518500';
 
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
 const headset = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent) || params.has('hs'), phone = /Mobi|Android|iPhone/i.test(navigator.userAgent) && !headset;
@@ -80,7 +80,7 @@ function skip() { if (want) return; const L = leg(); if (free.on) { jump(after(c
 function mark(i = cur) { [...$('places').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i)); [...$('sounds').children].forEach((b, j) => b.setAttribute('aria-pressed', SOUNDS[j].id === snd.scape)); }
 function sound(j) { snd.setScape(SOUNDS[j].id); mark(want ? want.i : cur); if (renderer.xr.isPresenting) caption(SOUNDS[j].name); }
 const nextSound = () => sound((SOUNDS.findIndex(x => x.id === snd.scape) + 1) % SOUNDS.length);
-function takeOver(P, speed) { Object.assign(free, { on: true, n: P.n, alt: P.alt, v: speed || 0 }); const c = Math.cos(go.yaw), s = Math.sin(go.yaw), f = P.f, l = V.cross(P.n, f); free.f = V.norm(V.add(V.mul(f, c), l, s)); go.yaw = 0; W.earth.blend(); $('rejoin').hidden = false; caption(renderer.xr.isPresenting ? 'You are flying. Hold right pinch to rejoin the trip' : 'You are flying. Press N to rejoin the trip'); }
+function takeOver(P, speed) { Object.assign(free, { on: true, n: P.n, alt: P.alt, v: Math.min(1, (speed || 0) / Math.max(2.2, Math.min(P.alt, 5e6) * .55)) }); const c = Math.cos(go.yaw), s = Math.sin(go.yaw), f = P.f, l = V.cross(P.n, f); free.f = V.norm(V.add(V.mul(f, c), l, s)); go.yaw = 0; W.earth.blend(); $('rejoin').hidden = false; caption(renderer.xr.isPresenting ? 'You are flying. Hold right pinch to rejoin the trip' : 'You are flying. Press N to rejoin the trip'); }
 
 const f3 = new THREE.Vector3(), u3 = new THREE.Vector3(), qn = new THREE.Quaternion(), cW = { cloud: 1, splash: .6, dark: 0, light: 0, none: 0 }; let last = 0, yaw = 0, pit = 0, tp = 0, warmT = 6, lastP = null, lastY = 0, seaY = 0;
 const coverC = k => k === 'cloud' ? cu.c.value.copy(G.uHor.value) : k === 'splash' ? cu.c.value.set(.62, .86, .9) : k === 'light' ? cu.c.value.set(1, .93, .84) : cu.c.value.set(.004, .008, .014);
@@ -102,14 +102,14 @@ function step(dt) {
       if (begun && running && a < .5 && t > 1.2 && (Math.abs(swim.rise) > .3 || Math.abs(swim.ahead) > .3 || Math.abs(go.yaw) > .5)) takeOver(P, sp); else { const l = V.cross(P.n, P.f), c = Math.cos(go.yaw), s = Math.sin(go.yaw); P.f = V.add(V.mul(P.f, c), l, s); }
     }
     if (free.on) { // speeds follow height, so the ground always slides by at the same calm rate
-      const gr = Math.max(0, E.ground(free.n) ?? 0), agl = Math.max(.5, free.alt - gr), unit = Math.max(2.2, agl * .55); if (moving) {
-        const target = unit * .16; free.v += (target - free.v) * Math.min(1, dt * .25); const d = (free.v + swim.ahead * unit) * dt / (ER + free.alt); [free.n, free.f] = walk(free.n, free.f, d);
+      const gr = Math.max(0, E.ground(free.n) ?? 0), agl = Math.max(.5, free.alt - gr), unit = Math.max(2.2, Math.min(agl, 5e6) * .55); if (moving) {
+        free.v += (lerp(.16, .025, ss(3e4, 2e6, agl)) - free.v) * Math.min(1, dt * .3); const d = (free.v + swim.ahead) * unit * dt / (ER + free.alt); [free.n, free.f] = walk(free.n, free.f, d);
         const l = V.cross(free.n, free.f); free.f = V.norm(V.add(free.f, l, swim.turn * dt)); go.yaw = 0; const climb = swim.rise * Math.max(1.6, agl * .42) * dt; free.alt = Math.min(1.1e8, free.alt + climb);
         const g2 = E.ground(free.n) ?? 0, low = Math.max(0, g2) + (g2 > 1 ? 1.2 : .25); if (g2 < -8 && free.alt < .6 && swim.rise < -.12) { const back = { n: free.n, f: free.f }; W.surface = back; enter(W.id.reef, 0); return; } if (free.alt < low) free.alt += (low - free.alt) * Math.min(1, dt * 4); if (free.alt > 9e7) { jump(W.id.solar); }
       } P = free;
     }
     const o = W.earth.place(P, L.id, t, dt, free.on), fw = E.dirToWorld(P.f); rig.position.set(...o.w); rig.rotation.set(-o.tilt, Math.atan2(-fw[0], -fw[2]), 0); pitch = free.on ? lerp(-.2, -.03, ss(3, .1, Math.log10(Math.max(2, P.alt)) - 1)) * (1 - ss(2e4, 3e5, P.alt)) : L.pitch(t); near = P.alt < 12 || (L.id === 'gorge' && t > 100 && t < 145) ? .04 : .3; lastP = P;
-    const ah = []; if (free.on) { for (const s of [5, 12]) { const [n] = walk(P.n, P.f, (free.v + swim.ahead * P.alt * .55) * s / ER); ah.push([n, Math.max(5, P.alt * Math.exp(swim.rise * .42 * s * .5))]); } } else for (const s of [5, 13]) { const q = L.pose(Math.min(L.len, t + s)); ah.push([q.n, q.alt]); } E.update(P.n, P.alt, ah); names(P, dt);
+    const ah = []; if (free.on) { for (const s of [5, 12]) { const [n] = walk(P.n, P.f, (free.v + swim.ahead) * Math.min(P.alt, 5e6) * .55 * s / ER); ah.push([n, Math.max(5, P.alt * Math.exp(swim.rise * .42 * s * .5))]); } } else for (const s of [5, 13]) { const q = L.pose(Math.min(L.len, t + s)); ah.push([q.n, q.alt]); } E.update(P.n, P.alt, ah); names(P, dt);
   } else {
     tag.visible = false; const p = L.pos(t), u = L.unit(t), c = Math.cos(L.yaw + go.yaw), s = Math.sin(L.yaw + go.yaw), k = u * dt; go.x += -s * swim.ahead * k; go.z += -c * swim.ahead * k; go.y += swim.rise * k; const m = L.room; go.x = Math.max(-m[0], Math.min(m[0], go.x)); go.y = Math.max(-m[1], Math.min(m[2], go.y)); go.z = Math.max(-m[0], Math.min(m[0], go.z));
     if (!swim.busy) { const b = Math.exp(-dt * .035); go.x *= b; go.y *= b; go.z *= b; } let y = p[1] + go.y; if (L.floor) y = Math.max(y, L.floor(p[0] + go.x, p[2] + go.z, p[1]));

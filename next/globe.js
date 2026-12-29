@@ -1,6 +1,6 @@
 // Everything you meet on and around the Earth: the Gorge and its meadow, the sea surface, clouds, sun, moon and night.
-import { THREE, G, lerp, ss, rand, fbm2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798518044';
-import { Earth, R as ER, V, GRADE, RIPPLE, bitmap, bmpTexture, dirOf, geoOf, headOf, headingOf, step } from './earth.js?v=1798518044';
+import { THREE, G, lerp, ss, rand, fbm2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798518500';
+import { Earth, R as ER, V, GRADE, RIPPLE, bitmap, bmpTexture, dirOf, geoOf, headOf, headingOf, step } from './earth.js?v=1798518500';
 const C = h => new THREE.Color(h), TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos;
 const PK = { top: 'uTop', hor: 'uHor', bot: 'uBot', sun: 'uSunC' };
 export function palette(frames) {
@@ -42,7 +42,8 @@ function flyers(n, W, size, y0, y1, hz, colour, speed) { // birds or butterflies
 
 // ---- a flight path: rows of [time, ...values], joined by smooth curves
 export function track(rows) {
-  const T = rows.map(r => r[0]), n = rows[0].length - 1, m = rows.map((r, i) => { const a = rows[Math.max(0, i - 1)], b = rows[Math.min(rows.length - 1, i + 1)]; return r.slice(1).map((_, k) => i === 0 || i === rows.length - 1 ? (b[k + 1] - a[k + 1]) / (b[0] - a[0]) : (b[k + 1] - a[k + 1]) / (b[0] - a[0])); });
+  const T = rows.map(r => r[0]), n = rows[0].length - 1, sl = (i, k) => (rows[i + 1][k + 1] - rows[i][k + 1]) / (T[i + 1] - T[i]), m = rows.map((r, i) => r.slice(1).map((_, k) => { // monotone: never swings past a point it is asked to pass through
+    if (i === 0) return sl(0, k); if (i === rows.length - 1) return sl(i - 1, k); const a = sl(i - 1, k), b = sl(i, k); return a * b <= 0 ? 0 : 2 * a * b / (a + b); }));
   return t => { let i = 0; while (i < T.length - 2 && t > T[i + 1]) i++; const h = T[i + 1] - T[i], s = Math.max(0, Math.min(1, (t - T[i]) / h)), s2 = s * s, s3 = s2 * s, o = []; for (let k = 0; k < n; k++) o.push((2 * s3 - 3 * s2 + 1) * rows[i][k + 1] + (s3 - 2 * s2 + s) * h * m[i][k] + (3 * s2 - 2 * s3) * rows[i + 1][k + 1] + (s3 - s2) * h * m[i + 1][k]); return o; };
 }
 export const setPal = (o) => { for (const n in PK) if (o[n]) G[PK[n]].value.setRGB(...o[n]); if (o.dir) G.uSun.value.set(...o.dir).normalize(); G.uFog.value = o.fog ?? 0; G.uStars.value = o.stars ?? 0; G.uCloud.value = o.cloud ?? 0; };
@@ -132,7 +133,7 @@ export async function buildEarth({ N, photo, own, loads, headset, phone }) {
     const atLand = E.at === 'land', dl = Math.hypot(w[0], w[2]); land.visible = atLand && P.alt < 2000; siteMesh.visible = siteReady && dl < 3000; meadow.visible = dl < 230 && P.alt - base < 420; E.u.uSiteOn.value = atLand && siteReady ? 1 : 0; E.u.uSite.value.set(0, 0, 200, 0); E.u.uRiver.value = Math.acos(Math.min(1, V.dot(P.n, landN))) * ER < 6e4 ? 24.6 : -1e5;
     uC.value.set(0, -ER * S, 0); uRad.value = ER * S; uM.value.set(E.x[0], E.n[0], E.zed[0], E.x[1], E.n[1], E.zed[1], E.x[2], E.n[2], E.zed[2]); under.visible = true; uCl.value = ss(26e3, 9e4, P.alt); cloudS.visible = uCl.value > .001; uAir.value = ss(15e3, 7e4, P.alt); air.visible = uAir.value > .001;
     const dip = Math.acos(ER / (ER + Math.max(1, P.alt))), se = Math.asin(V.dot(P.n, sunE)); glare.material.uniforms.uVis.value = ss(-dip - .02, -dip + .03, se); sunQ.visible = se > -dip - .05; const md = E.dirToWorld(MOON); uMd.value.set(...md); uMs.value = Math.max(.35, G.uStars.value); moon.visible = Math.asin(V.dot(P.n, MOON)) > -dip - .06;
-    return { w, S, tilt: Math.max(0, dip - .19) * ss(2e4, 3e5, P.alt), dip };
+    return { w, S, tilt: Math.max(0, dip - lerp(-.02, .19, ss(.45, 1.1, Math.PI / 2 - dip))) * ss(2e4, 3e5, P.alt), dip };
   }
   const frame = (n, f) => { const x = V.cross(f, n), z = V.mul(f, -1); return d => V.add(V.add(V.mul(x, d[0]), n, d[1]), z, d[2]); };
   return { E, root, guided, place, site, landN, beachN, beachF, SUN, blend() { mixK = 0; }, snap() { mixK = 1; for (const k in cur) delete cur[k]; } };
