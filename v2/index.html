@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Long Drift</title>
+<meta name="claude:search" content="A slow, immersive flight for a VR headset or a flat screen: the real Columbia River Gorge, a summit meadow, the Oregon coast, a reef and the deep sea, single cells, orbit and deep space, in one unbroken trip. Ten generated soundscapes. Ambient, hypnotic, a relaxation and WebXR experience.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--dim:rgba(255,255,255,.76);--glass:rgba(8,16,20,.6);--on:#ffd9a0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#10201f;color:var(--ink);font:16px/1.45 "Albert Sans",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%!important;height:100%!important;touch-action:none}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:22px;padding:8px 18px;background:rgba(255,255,255,.14);cursor:pointer;text-align:left}
+button:hover{background:rgba(255,255,255,.24)} :focus-visible{outline:2px solid var(--on);outline-offset:2px}
+button[aria-pressed=true]{background:var(--on);color:#1d1408}
+</style>
+</head>
+<body>
+<style>
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:max(24px,5vw);background:linear-gradient(transparent 30%,rgba(6,14,16,.72));transition:opacity .8s;z-index:2}
+#intro h1{font-weight:500;font-size:clamp(42px,9vw,84px);line-height:1;letter-spacing:-.02em;margin:0}
+#intro p{margin:0;max-width:46ch;color:var(--dim);font-size:17px}
+#intro .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px} #intro .go button{padding:12px 24px;border-radius:26px;font-weight:600}
+.main{background:var(--on);color:#1d1408} .main:hover{background:#ffe6c0} button:disabled{opacity:.55;cursor:default}
+.gone{opacity:0;pointer-events:none} .gone *{pointer-events:none}
+</style>
+<section id="intro">
+  <h1>Long Drift</h1>
+  <p>Down the Columbia River Gorge, into a summit meadow, out over the Pacific, through a reef to the deep, past single cells, then up into orbit and beyond. One unbroken flight.</p>
+  <div class="go"><button id="begin" class="main" disabled>Loading 0%</button><button id="vr0" hidden>Enter VR</button></div>
+  <p id="xrnote" style="font-size:14px"></p>
+</section>
+<style>
+#panel{position:fixed;left:0;right:0;bottom:0;padding:14px max(16px,3vw) 18px;background:var(--glass);backdrop-filter:blur(14px);transition:opacity .6s;z-index:1;display:grid;gap:10px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px} .row button{flex:none}
+.lab{font-size:14px;color:var(--dim);margin:0}
+.foot{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center} .foot label{display:flex;gap:10px;align-items:center;font-size:14px;flex:1 1 150px;max-width:260px} input[type=range]{flex:1;accent-color:var(--on);height:44px}
+@media(max-width:600px){#panel{gap:6px;padding:10px 14px 14px}}
+</style>
+<section id="panel" class="gone">
+  <p class="lab" id="lPlace">Jump to</p><div class="row" id="places" role="group" aria-labelledby="lPlace"></div>
+  <p class="lab" id="lSound">Sound</p><div class="row" id="sounds" role="group" aria-labelledby="lSound"></div>
+  <div class="foot"><label>Music <input id="vm" type="range" min="0" max="1" step=".01" value=".75"></label><label>Nature <input id="vn" type="range" min="0" max="1" step=".01" value=".6"></label><label>Pace <input id="pace" type="range" min=".5" max="1.6" step=".05" value="1"></label><button id="stay" aria-pressed="false">Repeat this part</button><button id="next">Next place</button><button id="hold" aria-pressed="false">Pause</button><button id="info">Credits</button><button id="vr1" hidden>Enter VR</button></div>
+</section>
+<style>
+dialog{max-width:620px;width:calc(100% - 32px);max-height:80vh;overflow:auto;border:0;border-radius:18px;background:#122023;color:var(--ink);padding:22px 24px} dialog::backdrop{background:rgba(0,0,0,.6)} dialog h2{margin:0 0 10px;font-weight:500;font-size:26px} dialog li{margin:6px 0} dialog ul{padding-left:18px;font-size:15px;color:var(--dim)} dialog a{color:var(--on)}
+</style>
+<dialog id="credits" aria-labelledby="ch"><h2 id="ch">Credits</h2><ul>
+<li>Aerial photos: USGS The National Map and USDA NAIP, public domain.</li>
+<li>Elevation: Terrain Tiles on AWS (Mapzen), from USGS 3DEP, SRTM, GMTED2010 and ETOPO1. ETOPO1 and US 3DEP courtesy of NOAA and the U.S. Geological Survey.</li>
+<li>Cosmic Cliffs and Tarantula Nebula: NASA, ESA, CSA, STScI, Webb ERO Production Team, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+<li>Orion Nebula: NASA, ESA, M. Robberto (STScI/ESA), Hubble Orion Treasury Project. M51: NASA, ESA, S. Beckwith (STScI), Hubble Heritage Team. Public domain.</li>
+<li>Milky Way: ESO/S. Brunier, CC BY 4.0. Earth: NASA Blue Marble.</li>
+<li>Volvox: Picturepest (CC BY 2.0) and Massimo Brizzi (CC BY 4.0). Paramecium: Picturepest (CC BY 2.0). Copepod: Janeklass (CC BY 4.0). Daphnia: Marek Miś (CC BY 4.0). Pleurosigma: Frank Fox, mikro-foto.de (CC BY-SA 3.0 DE). Amoeba proteus: SmallRex (CC BY-SA 4.0). All from Wikimedia Commons.</li>
+<li>Acropora corals: MolaAcropora (CC BY 4.0). Brain coral: Laszlo Ilyes (CC BY 2.0). Comb jelly: NOAA, public domain.</li>
+<li>Reef fish and shark: Babylon.js Assets, CC BY 4.0, simplified. Barramundi: Khronos glTF samples, CC0.</li>
+<li>Photos are cropped, recolored and shaped into relief for this flight. Built with three.js.</li>
+</ul><button id="cx">Close</button></dialog>
+<script type="module">
+import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798510798';
+import { buildWorld } from './world.js?v=1798510798';
+import { Sound, SOUNDS } from './sound.js?v=1798510798';
+
+const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
+const headset = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent) || params.has('hs'), phone = /Mobi|Android|iPhone/i.test(navigator.userAgent) && !headset;
+const quality = +params.get('q') || (headset ? .5 : phone ? .45 : 1);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+CAP.float = renderer.extensions.has('OES_texture_float_linear');
+renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.3 : 1.5)); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 1, .3, 70000), rig = new THREE.Group(); rig.add(camera); scene.add(rig);
+const snd = new Sound();
+
+// what covers each crossing: drifting cloud, a burst of water, the dark, or light
+const cover = new THREE.Mesh(new THREE.SphereGeometry(20, 40, 24), new THREE.ShaderMaterial({ uniforms: { ...G, c: { value: new THREE.Color() }, a: { value: 1 }, wisp: { value: 1 }, flow: { value: 0 } },
+  vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
+  fragmentShader: `uniform vec3 c;uniform float a,wisp,flow;uniform sampler2D tN;varying vec3 d;void main(){vec3 n=normalize(d);vec2 q=n.xy/(abs(n.z)+.45);float r=length(q)+.12;vec2 p=vec2(atan(q.y,q.x)*.477,-.22/r+flow);
+    float k=texture2D(tN,q*.21+flow*.15).r*.6+texture2D(tN,q*.5-flow*.21).g*.4;float m=smoothstep(1.-a,1.-a+.42,k*.55+a*.62);float al=mix(a,m*smoothstep(0.,.06,a),wisp*(1.-smoothstep(.75,1.,a)));gl_FragColor=vec4(c*(.9+.2*k*wisp),al);}`, transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide }));
+cover.renderOrder = 999; cover.frustumCulled = false; rig.add(cover); const cu = cover.material.uniforms;
+
+// captions inside the headset
+const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128; const cx = cv.getContext('2d'), ct = new THREE.CanvasTexture(cv);
+const cap = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .1375), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthTest: false, depthWrite: false })); cap.renderOrder = 1000; cap.frustumCulled = false; cap.visible = false; rig.add(cap); let capT = 0;
+const capQ = []; function captions(...l) { capQ.length = 0; capQ.push(...l.slice(1)); caption(l[0]); }
+function caption(s) { cx.clearRect(0, 0, 1024, 128); cx.font = '500 44px "Albert Sans",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; const w = Math.min(1010, cx.measureText(s).width + 80); cx.fillStyle = 'rgba(8,16,20,.62)'; cx.beginPath(); cx.roundRect(512 - w / 2, 20, w, 88, 44); cx.fill(); cx.fillStyle = '#fff'; cx.fillText(s, 512, 66, 960); ct.needsUpdate = true; capT = 3.6; }
+
+// a small menu that waits near your lap: look down to see it, look at a button, pinch
+const lc = document.createElement('canvas'); lc.width = 1024; lc.height = 288; const lx = lc.getContext('2d'), lt = new THREE.CanvasTexture(lc), LAP = ['Next place', 'Next sound', 'Exit VR'];
+const lap = new THREE.Mesh(new THREE.PlaneGeometry(.78, .2194), new THREE.MeshBasicMaterial({ map: lt, transparent: true, opacity: 0, depthTest: false, depthWrite: false })); lap.renderOrder = 1001; lap.frustumCulled = false; lap.visible = false; rig.add(lap);
+const menu = { open: false, at: -1, armed: null, drawn: null };
+function drawLap() { const k = menu.at; if (menu.drawn === k) return; menu.drawn = k; lx.clearRect(0, 0, 1024, 288); lx.fillStyle = 'rgba(8,16,20,.72)'; lx.beginPath(); lx.roundRect(4, 4, 1016, 280, 60); lx.fill(); lx.font = '500 44px "Albert Sans",sans-serif'; lx.textAlign = 'center'; lx.textBaseline = 'middle'; LAP.forEach((s, i) => { lx.fillStyle = i === k ? '#ffd9a0' : 'rgba(255,255,255,.16)'; lx.beginPath(); lx.roundRect(32 + i * 326, 40, 308, 208, 44); lx.fill(); lx.fillStyle = i === k ? '#1d1408' : '#fff'; lx.fillText(s, 186 + i * 326, 146); }); lt.needsUpdate = true; }
+function lapStep(dt) {
+  if (!renderer.xr.isPresenting) { menu.open = false; lap.visible = false; return; }
+  const d = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), pitch = Math.asin(d.y);
+  if (!menu.open && pitch < -.78) { menu.open = true; const y = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ').y; lap.position.set(-Math.sin(y) * .5, -.72, -Math.cos(y) * .5).add(camera.position); lap.rotation.set(-1.0, y, 0, 'YXZ'); }
+  else if (menu.open && pitch > -.5 && !menu.armed) menu.open = false;
+  lap.material.opacity += ((menu.open ? 1 : 0) - lap.material.opacity) * Math.min(1, dt * 7); lap.visible = lap.material.opacity > .02; if (!lap.visible) return;
+  const q = lap.quaternion.clone().invert(), o = camera.position.clone().sub(lap.position).applyQuaternion(q); d.applyQuaternion(q); const s = -o.z / d.z, x = o.x + d.x * s, y = o.y + d.y * s; menu.at = s > 0 && Math.abs(y) < .13 && Math.abs(x) < .41 ? Math.max(0, Math.min(2, Math.floor((x + .39) / .26))) : -1; drawLap();
+}
+function lapClick() { const k = menu.at; if (k === 0) { skip(); menu.open = false; } else if (k === 1) nextSound(); else if (k === 2) exitVR(); }
+const nextSound = () => sound((SOUNDS.findIndex(x => x.id === snd.scape) + 1) % SOUNDS.length);
+function exitVR() { const s = renderer.xr.getSession(); if (s) s.end().catch(() => {}); }
+let settle = 0, W, cur = 0, t = 0, stay = false, running = true, begun = false, want = null, wantA = 0, pace = 1, clock = 0, waiting = false;
+const steer = { on: false, x: 0, y: 0, yaw: 0, lift: 0, o: new THREE.Vector3(), t0: 0, moved: 0 }, keys = {};
+const leg = () => W.legs[cur], after = i => (i + 1) % W.legs.length;
+function enter(i, at = 0, cut = false) { const was = W.legs[cur]; cur = i; t = at; const L = leg(); for (const k in W.worlds) W.worlds[k].visible = k === L.world; if (was.yaw !== L.yaw || i === 0) steer.yaw = 0; steer.lift = 0; if (!cut && (L.in[0] === 'splash' || was.out[0] === 'splash')) snd.splash(); mark(); }
+function jump(i, at = 0) { want = { i, at }; mark(i); }
+// Next: dip to dark, land just before this place ends, then ride its real crossing into the next one.
+// Asked again during the crossing, it goes straight to the next place.
+function skip() { const L = leg(), n = after(cur); if (want) return; if (t < L.go - 1) jump(cur, L.go); else jump(n); let k = n; while (W.legs[k].hidden) k = after(k); if (renderer.xr.isPresenting) caption('On to: ' + W.legs[k].name); }
+function mark(i = cur) { [...$('places').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i)); [...$('sounds').children].forEach((b, j) => b.setAttribute('aria-pressed', SOUNDS[j].id === snd.scape)); }
+function sound(j) { snd.setScape(SOUNDS[j].id); mark(want ? want.i : cur); if (renderer.xr.isPresenting) caption('Sound: ' + SOUNDS[j].name); }
+
+const v = new THREE.Vector3(), f = new THREE.Vector3(), up = new THREE.Vector3(), qn = new THREE.Quaternion(), cW = { cloud: 1, splash: 1, dark: 0, light: 1, none: 0 }; let last = 0, yaw = 0, pit = 0, tp = 0;
+let warmT = 6; const vec = a => new THREE.Vector3(...a), coverC = (k) => { if (k === 'cloud') cu.c.value.copy(G.uHor.value); else if (k === 'splash') cu.c.value.set(.62, .86, .9); else if (k === 'light') cu.c.value.set(1, .93, .84); else cu.c.value.set(.004, .012, .02); };
+function step(dt) {
+  let L = leg(); const geo = L.geo; waiting = false;
+  // hold behind the cloud until the ground below has arrived
+  if (geo && t < 1 && geo.ready(vec(L.pos(Math.max(t, 1)))) < 1) { geo.request(vec(L.pos(1)), 0); waiting = true; }
+  // after a jump, stay dark until the ground there is sharp (five seconds at most)
+  if (settle > 0) { settle -= dt; if (geo && settle < 4.9 && !geo.queue.size && !geo.done.length && !geo.busy) settle = 0; else if (geo) { waiting = true; for (let i = 0; i < 3; i++) geo.ready(vec(L.pos(t))); } else settle = 0; }
+  if (running && !waiting) { clock += dt * pace; t += dt * pace; } else if (running) clock += dt * pace;
+  if (t >= L.len) { enter(stay ? cur : after(cur), stay ? 0 : t - L.len); L = leg(); }
+  let a = 0, kind = 'none'; const [ki, ti] = L.in, [ko, to] = L.out; if (ti && t < ti) { a = 1 - ss(ti * .12, ti, t); kind = ki; } if (to && t > L.len - to) { const b = ss(L.len - to, L.len - to * .1, t); if (b > a) { a = b; kind = ko; } }
+  if (want !== null) { wantA = Math.min(1, wantA + dt / .9); if (wantA >= 1) { const w = want; want = null; enter(w.i, w.at, true); settle = 5; L = leg(); } } else if (!waiting) wantA = Math.max(0, wantA - dt / 1.2);
+  if (wantA > a) { a = wantA; if (kind === 'none') kind = 'dark'; }
+  G.uTime.value = clock;
+  // steering: left hand, or arrow keys on a flat screen
+  let sx = steer.x, sy = steer.y; if (keys.ArrowLeft) sx = -1; if (keys.ArrowRight) sx = 1; if (keys.ArrowUp) sy = 1; if (keys.ArrowDown) sy = -1; const sc = L.scale(t);
+  steer.vx = lerp(steer.vx || 0, sx, Math.min(1, dt * 2.2)); steer.vy = lerp(steer.vy || 0, sy, Math.min(1, dt * 2.2)); steer.yaw -= steer.vx * .3 * dt; steer.lift = Math.max(-sc * 1.2, Math.min(sc * 6, steer.lift + steer.vy * sc * .8 * dt)); if (!sy) steer.lift *= Math.exp(-dt * .12);
+  const p = L.pos(t); L.pal(t, p[1]); let y = p[1] + steer.lift;
+  if (L.geo) { const h = L.geo.height(p[0], p[2]); if (h !== null) y = Math.max(y, Math.min(p[1], Math.max(L.geo.sea ? 0 : -9e9, h) + sc * .8)); }
+  rig.position.set(p[0], y, p[2]); rig.rotation.y = L.yaw + steer.yaw;
+  coverC(kind === 'none' ? 'dark' : kind); cu.a.value = a; cu.wisp.value = kind === 'cloud' ? 1 : kind === 'splash' ? .6 : 0; cu.flow.value = clock * (kind === 'splash' ? .6 : .09); cover.visible = a > .002; cover.position.copy(camera.position);
+  const near = L.near(t); if (Math.abs(camera.near - near) > .001) { camera.near = near; camera.updateProjectionMatrix(); }
+  if (!renderer.xr.isPresenting) { tp += (L.pitch(t) - tp) * Math.min(1, dt * .8); camera.position.set(0, 0, 0); camera.rotation.set(pit + tp, yaw, 0, 'YXZ'); }
+  rig.updateMatrixWorld(true); G.uCam.value.setFromMatrixPosition(camera.matrixWorld); W.dome.position.copy(rig.position);
+  // terrain: draw what is near, fetch what comes next
+  if (L.geo) L.geo.update(G.uCam.value, [vec(L.pos(Math.min(L.len, t + 5))), vec(L.pos(Math.min(L.len, t + 13)))]);
+  for (let i = 1, s = L.len - t; i < W.legs.length; i++) { const n = W.legs[(cur + i) % W.legs.length]; if (n.geo && n.geo !== L.geo && s < 90) { if (n.geo.tick++ % 20 === 0) for (const q of [0, 6, 12]) n.geo.request(vec(n.pos(q)), q); n.geo.ready(vec(n.pos(0))); break; } s += n.len; }
+  if (begun) { snd.setPlace(L.place(t)); if ((warmT -= dt) < 0) { warmT = 4; const n = W.legs[after(cur)]; snd.warm(L.place(L.len - 1)); snd.warm(n.place(0)); snd.warm(SOUNDS[(SOUNDS.findIndex(x => x.id === snd.scape) + 1) % SOUNDS.length].id); } }
+  if (capT <= .05 && capQ.length) caption(capQ.shift()); if (capT > 0) { capT -= dt; cap.visible = capT > 0 && renderer.xr.isPresenting; cap.material.opacity = Math.min(1, capT); f.set(0, 0, -1).applyQuaternion(camera.quaternion); cap.position.copy(camera.position).addScaledVector(f, 1.6); cap.position.y -= .28; cap.quaternion.copy(camera.quaternion); }
+  camera.getWorldQuaternion(qn); snd.listen(v, f.set(0, 0, -1).applyQuaternion(qn), up.set(0, 1, 0).applyQuaternion(qn));
+}
+// keep motion smooth: if frames run late for a while, thin out the scattered detail a little
+let slow = 0, seen = 0; const thin = {};
+function adapt(dt) {
+  if (dt > .2) return; seen++; if (dt > (renderer.xr.isPresenting ? 1 / 62 : 1 / 34)) slow++; if (seen < 90) return;
+  const late = slow / seen, w = leg().world, d = thin[w] ?? 1; seen = slow = 0; if (late < .25) return;
+  if (d > .3) { thin[w] = d * .82; W.worlds[w].traverse(o => { if (o.userData.n) o.geometry.instanceCount = Math.max(2, Math.round(o.userData.n * thin[w])); }); }
+  const g = leg().geo; if (g && g.split > 1.25) { g.split *= .94; g.treeR *= .93; g.u.uTreeR.value = g.treeR; }
+}
+const right = { on: false, t0: 0, used: false }; let bothT = 0, bT = 0;
+function holds(dt) { // right pinch held: next place. Both held, or B / Y held: leave VR
+  const s = renderer.xr.getSession(); if (!s) return; const now = performance.now();
+  let b = false; for (const i of s.inputSources) if (i.gamepad?.buttons[5]?.pressed) b = true; bT = b ? bT + dt : 0; if (bT > 1) { bT = -9; exitVR(); return; }
+  if (right.on && steer.src) { right.used = true; bothT += dt; if (bothT > .5 && bothT - dt <= .5) caption('Keep both held to leave VR'); if (bothT > 2.2) { bothT = -9; exitVR(); } return; } bothT = 0;
+  if (right.on && !right.used) { const h = now - right.t0; if (h > 1000) { right.used = true; skip(); } else if (h > 400 && !right.said) { right.said = true; caption('Keep holding: next place'); } }
+}
+function hands(frame) { // hold the left trigger or pinch, then move that hand: left, right, up, down
+  if (!steer.src || !frame) return; const rs = renderer.xr.getReferenceSpace(), pose = frame.getPose(steer.src.gripSpace || steer.src.targetRaySpace, rs); if (!pose) return; v.copy(pose.transform.position);
+  if (!steer.on) { steer.on = true; steer.o.copy(v); } v.sub(steer.o); steer.moved = Math.max(steer.moved, v.length()); const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); v.applyAxisAngle(up.set(0, 1, 0), -e.y);
+  const dz = x => Math.sign(x) * ss(.025, .2, Math.abs(x)); steer.x = dz(v.x); steer.y = dz(v.y);
+}
+function frame(now, xf) { const raw = (now - last) / 1000 || .016, dt = Math.min(.05, raw); last = now; if (W) { if (begun) adapt(raw); hands(xf); holds(raw); step(dt); lapStep(dt); renderer.render(scene, camera); } }
+function size() { if (renderer.xr.isPresenting) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 80 : 64; camera.updateProjectionMatrix(); }
+addEventListener('resize', size); size();
+
+let drag = null; const cvs = renderer.domElement;
+cvs.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pit]; cvs.setPointerCapture(e.pointerId); wake(); });
+cvs.addEventListener('pointermove', e => { if (drag) { yaw = drag[2] + (e.clientX - drag[0]) * .0032; pit = Math.max(-1.3, Math.min(1.3, drag[3] + (e.clientY - drag[1]) * .0032)); } });
+cvs.addEventListener('pointerup', () => drag = null); cvs.addEventListener('pointercancel', () => drag = null);
+let idle; function wake() { if (!begun) return; $('panel').classList.remove('gone'); clearTimeout(idle); idle = setTimeout(() => { if (!$('panel').matches(':hover,:focus-within')) $('panel').classList.add('gone'); }, 6000); }
+addEventListener('pointermove', wake); $('panel').addEventListener('pointerdown', wake);
+addEventListener('keydown', e => { if (e.key.startsWith('Arrow') && e.target.type !== 'range') { keys[e.key] = 1; e.preventDefault(); } else { if (e.key === 'n' || e.key === 'N') skip(); wake(); } }); addEventListener('keyup', e => delete keys[e.key]);
+
+function begin() { if (begun) return; begun = true; snd.start(); enter(0); $('intro').classList.add('gone'); setTimeout(() => $('intro').hidden = true, 900); wake(); }
+$('begin').onclick = begin; $('info').onclick = () => $('credits').showModal(); $('cx').onclick = () => $('credits').close();
+$('vm').oninput = $('vn').oninput = () => snd.setMix(+$('vm').value, +$('vn').value); $('pace').oninput = e => pace = +e.target.value;
+$('hold').onclick = () => { running = !running; $('hold').textContent = running ? 'Pause' : 'Resume'; $('hold').setAttribute('aria-pressed', !running); };
+$('next').onclick = skip; $('stay').onclick = () => { stay = !stay; $('stay').setAttribute('aria-pressed', stay); };
+document.addEventListener('visibilitychange', () => { if (begun && !renderer.xr.isPresenting) snd.pause(document.hidden); });
+
+// ---- headset
+async function enterVR() {
+  begin();
+  try {
+    const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+    renderer.xr.setFramebufferScaleFactor(1); await renderer.xr.setSession(s); renderer.xr.setFoveation(1); pit = yaw = 0;
+    if (s.supportedFrameRates && s.updateTargetFrameRate) s.updateTargetFrameRate(72).catch(() => {});
+    s.addEventListener('selectstart', e => { const i = e.inputSource; if (menu.open && menu.at >= 0) { menu.armed = i; return; } if (i.handedness === 'left') { steer.src = i; steer.on = false; steer.t0 = performance.now(); steer.moved = 0; } else Object.assign(right, { on: true, t0: performance.now(), used: false, said: false }); });
+    s.addEventListener('selectend', e => { const i = e.inputSource; if (menu.armed) { if (menu.armed === i) { menu.armed = null; lapClick(); } return; }
+      if (i.handedness === 'left') { const tap = performance.now() - steer.t0 < 350 && steer.moved < .04 && !right.on; steer.src = null; steer.on = false; steer.x = steer.y = 0; if (tap) nextSound(); }
+      else { const tap = right.on && !right.used && performance.now() - right.t0 < 400; right.on = false; if (tap) nextSound(); } });
+    s.addEventListener('squeeze', skip);
+    s.addEventListener('visibilitychange', () => snd.pause(s.visibilityState === 'hidden'));
+    s.addEventListener('end', () => { snd.pause(false); steer.src = null; steer.x = steer.y = 0; right.on = false; menu.armed = null; menu.open = false; lap.visible = cap.visible = false; capQ.length = 0; setTimeout(size, 50); wake(); });
+    captions('Right pinch: next sound.  Hold it: next place', 'Hold left pinch and move that hand: steer', 'Look down at your lap: menu and exit');
+  } catch (e) { $('xrnote').textContent = 'VR did not start: ' + e.message; console.warn(e); }
+}
+$('vr0').onclick = $('vr1').onclick = enterVR;
+async function checkXR() {
+  let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-vr'); } catch (e) {}
+  $('vr0').hidden = $('vr1').hidden = !ok; if (ok) { $('vr0').className = 'main'; $('begin').className = ''; }
+  $('xrnote').textContent = ok ? 'Right pinch or trigger: next sound; hold it for the next place. Hold the left one and move that hand to steer. To leave VR, look down at your lap and choose Exit VR, or hold both pinches. Best seated.' : headset ? 'This page is not allowed to start VR here. Open the hosted link in the headset browser.' : 'Drag to look around, arrow keys to steer, N for the next place. Headphones help.';
+}
+
+snd.prepare(); const load = p => $('begin').textContent = `Loading ${Math.round(p * 100)}%`;
+try {
+  const w = await buildWorld(quality, { headset: headset || phone, onProgress: p => load(p * .8) });
+  scene.add(w.dome, ...Object.values(w.worlds)); W = w;
+  $('places').innerHTML = W.legs.map((l, i) => l.hidden ? '' : `<button data-i="${i}">${l.name}</button>`).join('');
+  $('sounds').innerHTML = SOUNDS.map((s, i) => `<button data-i="${i}" title="${s.note}">${s.name}</button>`).join('');
+  $('places').onclick = e => { const b = e.target.closest('button'); if (b) jump(+b.dataset.i); }; $('sounds').onclick = e => { const b = e.target.closest('button'); if (b) sound(+b.dataset.i); };
+  // photos arrive in route order, three at a time, while the first tiles load
+  const q = [...W.loads]; const lane = async () => { while (q.length) { await q.shift()(); drift.photos++; } };
+  window.drift = { photos: 0, total: q.length, renderer, scene, camera, W, snd, steer, step, enter, jump, skip, menu, lap, right, get state() { return { cur, settle, sessionOn: renderer.xr.isPresenting, id: leg().id, t, wantA, waiting, clock, yaw: steer.yaw, lift: steer.lift, y: rig.position.y }; }, set running(x) { running = x; }, set begun(x) { begun = x; }, draw() { renderer.render(scene, camera); } };
+  lane(); lane(); lane();
+  const p0 = vec(W.legs[0].pos(1)), p1 = vec(W.legs[0].pos(7)); W.gorge.request(p0, 0);
+  for (let i = 0; i < 400; i++) { const r = W.gorge.ready(p0); load(.8 + .19 * r); if (r >= 1) break; await new Promise(r => setTimeout(r, 40)); } W.gorge.request(p0, 0); W.gorge.request(p1, 1);
+  enter(0, 0); step(.016); for (const k in W.worlds) W.worlds[k].visible = true; renderer.compile(scene, camera); enter(0, 0);
+  $('begin').disabled = false; $('begin').textContent = headset ? 'Watch flat' : 'Begin'; checkXR(); t = 9; running = true; W.preview = true;
+  if (!params.has('still')) renderer.setAnimationLoop(frame);
+} catch (e) { console.error(e); $('begin').textContent = 'Could not load'; $('xrnote').textContent = 'The map data did not arrive. Check the connection and reload. (' + e.message + ')'; }
+</script>
+</body>
+</html>

@@ -1,14 +1,14 @@
-import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798519313';
-import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798519313';
-import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798519313';
-import { buildSea } from './sea.js?v=1798519313';
-import { buildMicro } from './micro.js?v=1798519313';
-import { buildSpace } from './space.js?v=1798519313';
-import { PHOTO } from './photos.js?v=1798519313';
-import { bitmap, bmpTexture } from './earth.js?v=1798519313';
-import { noiseTexture } from './kit.js?v=1798519313';
-import { Sound, SOUNDS } from './sound.js?v=1798519313';
-import { CITIES } from './cities.js?v=1798519313';
+import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798519692';
+import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798519692';
+import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798519692';
+import { buildSea } from './sea.js?v=1798519692';
+import { buildMicro } from './micro.js?v=1798519692';
+import { buildSpace } from './space.js?v=1798519692';
+import { PHOTO } from './photos.js?v=1798519692';
+import { bitmap, bmpTexture } from './earth.js?v=1798519692';
+import { noiseTexture } from './kit.js?v=1798519692';
+import { Sound, SOUNDS } from './sound.js?v=1798519692';
+import { CITIES } from './cities.js?v=1798519692';
 
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
 const headset = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent) || params.has('hs'), phone = /Mobi|Android|iPhone/i.test(navigator.userAgent) && !headset;
@@ -71,7 +71,6 @@ const keys = {}; function flat(dt) { const k = dt * 1.5; if (keys.ArrowLeft) swi
 let W, cur = 0, t = 0, running = true, begun = false, want = null, wantA = 0, pace = 1, clock = 0, waiting = false, settle = 0, first = true;
 const leg = () => W.legs[cur], after = i => (i + 1) % W.legs.length, go = { yaw: 0, x: 0, y: 0, z: 0 }, free = { on: false, n: null, f: null, alt: 0, v: 0 }, vec = a => new THREE.Vector3(...a);
 function enter(i, at = 0, cut = false) {
-  if (params.has('still')) (window.trail ||= []).push([i, at, performance.now() | 0, String(new Error().stack).replace(/https?:\S+\//g, '').slice(0, 260)]); /*DBG*/
   const was = W.legs[cur]; cur = i; t = at; const L = leg(); free.on = false; $('rejoin').hidden = true; for (const k in W.worlds) W.worlds[k].visible = W.worlds[k] === L.group; if (L.world !== was.world || cut) Object.assign(go, { yaw: 0 }); Object.assign(go, { x: 0, y: 0, z: 0 }); Object.assign(swim, { turn: 0, rise: 0, ahead: 0 });
   if (L.earth) { W.E.at = null; if (cut || !was.earth) W.earth.snap(); } if (!cut && (L.in[0] === 'splash' || was.out[0] === 'splash')) snd.splash(); mark();
 }
@@ -193,7 +192,7 @@ async function checkXR() {
 const load = p => $('begin').textContent = `Loading ${Math.round(p * 100)}%`, tick = () => new Promise(r => setTimeout(r));
 try {
   snd.prepare(); G.tN.value = noiseTexture(); const BLACK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLACK.needsUpdate = true; const loads = [], reg = {};
-  const photo = (id, max = 1600, repeat = false) => reg[id] ||= (() => { const u = { value: BLACK }; loads.push(async () => { try { let b = await bitmap(PHOTO[id] || id); if (b.width > max) b = await createImageBitmap(b, { resizeWidth: max, resizeQuality: 'high' }); const x = bmpTexture(b); if (repeat) x.wrapS = x.wrapT = id === 'brain' ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; u.value = x; } catch (e) { console.warn('photo missing', id, e.message); } }); return u; })();
+  const photo = (id, max = 1600, repeat = false) => reg[id] ||= (() => { const u = { value: BLACK }; loads.push(async () => { try { let b = await bitmap(PHOTO[id] || id); if (b.width > max) b = await createImageBitmap(b, { resizeWidth: max, resizeQuality: 'high' }); const x = bmpTexture(b); if (repeat) x.wrapS = x.wrapT = id === 'brain' ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; renderer.initTexture(x); u.value = x; } catch (e) { console.warn('photo missing', id, e.message); } }); return u; })();
   const own = (f, rep) => photo('img/' + f, 4096, rep), ctx = { N, photo, own, loads, headset: headset || phone, phone, PHOTO };
   const earth = await buildEarth(ctx); load(.35); await tick(); const sea = await buildSea(ctx); load(.5); await tick(); const micro = buildMicro(ctx); load(.6); await tick(); const space = await buildSpace(ctx); load(.7); await tick();
   const dome = skyDome(), sp = track(sea.path), up = track([[0, 238, -190], [5, 236, -120], [10, 233, -45], [14, 231, -10], [16.5, 230, -.2]]); let vy = 0, py = 0;
@@ -217,7 +216,7 @@ try {
   $('places').onclick = e => { const b = e.target.closest('button'); if (b) jump(+b.dataset.i); }; $('sounds').onclick = e => { const b = e.target.closest('button'); if (b) sound(+b.dataset.i); };
   const q = [...loads], total = q.length; window.drift = { photos: 0, total, renderer, scene, camera, rig, W, snd, swim, go, free, menu, lap, stroke, step(dt) { step(dt); mwHome(); }, enter, jump, skip, takeOver, dirOf, geoOf, get state() { return { cur, id: leg().id, t, wantA, waiting, settle, clock, free: free.on, alt: lastP?.alt, at: lastP && geoOf(lastP.n).map(v => +v.toFixed(3)), yaw: go.yaw, xr: renderer.xr.isPresenting }; }, set begun(x) { begun = x; }, draw() { renderer.render(scene, camera); } };
   const lane = async () => { while (q.length) { await q.shift()(); drift.photos++; } }; lane(); lane(); lane();
-  const p0 = legs[0].pose(0), p1 = legs[0].pose(7); for (let i = 0; i < 500; i++) { E.request(p0.n, p0.alt, 0); if (i % 10 === 0) E.request(p1.n, p1.alt, 1); const done = E.settle(4); load(.7 + .29 * Math.min(1, i / 120)); if (done && i > 5) break; await new Promise(r => setTimeout(r, 40)); }
-  enter(0, 0, true); step(.016); for (const k in worlds) worlds[k].visible = true; renderer.compile(scene, camera); enter(0, 0, true); size();
+  const T0 = performance.now(), p0 = legs[0].pose(0), p1 = legs[0].pose(7); for (let i = 0; i < 500; i++) { E.request(p0.n, p0.alt, 0); if (i % 10 === 0) E.request(p1.n, p1.alt, 1); const done = E.settle(4); load(.7 + .29 * Math.min(1, i / 120)); if ((done && i > 5) || performance.now() - T0 > 9000) break; await new Promise(r => setTimeout(r, 40)); }
+  enter(0, 0, true); step(.016); for (const k in worlds) worlds[k].visible = true; renderer.compile(scene, camera); await tick(); { const hid = []; scene.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } }); const rt = new THREE.WebGLRenderTarget(16, 16); renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); rt.dispose(); for (const o of hid) o.visible = false; } enter(0, 0, true); size();
   $('begin').disabled = false; $('begin').textContent = headset ? 'Watch flat' : 'Begin'; checkXR(); const fr = frame; if (!params.has('still')) renderer.setAnimationLoop((n, x) => { mwHome(); fr(n, x); });
 } catch (e) { console.error(e); $('begin').textContent = 'Could not load'; $('xrnote').textContent = 'The map data did not arrive. Check the connection and reload. (' + e.message + ')'; }

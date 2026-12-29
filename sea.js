@@ -1,6 +1,6 @@
 // Under the surface: reef, open water, the twilight zone, the midnight zone, a hydrothermal vent.
 // Every animal is a solid model at its real length, and only appears at depths where it lives.
-import { THREE, G, lerp, ss, rand, fbm2, ridge2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798519313';
+import { THREE, G, lerp, ss, rand, fbm2, ridge2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798519692';
 const sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2, DS = { side: THREE.DoubleSide };
 
 // ---- modelling: a body lofted through rings [z, halfWidth, up, down, y, x]; fins are thin plates
@@ -109,7 +109,7 @@ export async function buildSea({ N, headset, photo, own }) {
       `${LAMP} varying vec3 vW,vN,vP,vNo; varying vec2 vU; varying float vK,vS; void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW); if(!gl_FrontFacing) N=-N; float k=floor(vK+.5),f=1.-abs(dot(N,V)),l=length(vW-cameraPosition); vec3 a=vec3(.5),e=vec3(0.); ${SKINS[kind]} ${soft ? `vec3 c=(a*.05+e)*uGlow*exp(-l*.05)+lamp(a,N,vW)*(.12+pow(f,1.6)*.8); gl_FragColor=vec4(c,1.);` : `vec3 c=lit(a,N)+uHor*pow(f,3.)*.3; c=fogged(c,vW); c+=e*uGlow*exp(-l*.05)+lamp(a,N,vW)+a*uGlow*vec3(.02,.05,.075)*(.4+f); gl_FragColor=vec4(grade(c),1.);`} }`, { ...U, ...h }, soft ? { ...ADD, ...DS } : DS)); m.frustumCulled = false; m.userData.y = hero ? null : [y[0] - 9, y[1] + 9]; deep.add(m); return m;
   }
   animal('manta', 4, { W: 34, y: [-150, -122], len: 4.6, move: 'manta', speed: .8, push: 2 }); animal('humpback', 1, { hero: 'humpback', len: 13.5, move: 'whale' });
-  animal('lantern', N(520), { W: 9, y: [-512, -480], len: .1, speed: .22, push: .35 }); animal('hatchet', N(150), { W: 6, y: [-512, -480], len: .065, speed: .05, push: .3 }); animal('comb', N(40), { W: 7, y: [-512, -480], len: .16, move: 'drift', soft: true, speed: .03, push: .35 }); animal('squid', 8, { W: 10, y: [-512, -480], len: .55, move: 'squid', speed: .16, push: .7, flip: true }); animal('siphon', 2, { W: 24, y: [-514, -482], len: 11, move: 'chain', soft: true, speed: .05, push: -3 }); animal('sperm', 1, { hero: 'sperm', len: 14.5, move: 'whale' });
+  animal('lantern', N(380), { W: 9, y: [-512, -480], len: .1, speed: .22, push: .35 }); animal('hatchet', N(150), { W: 6, y: [-512, -480], len: .065, speed: .05, push: .3 }); animal('comb', N(40), { W: 7, y: [-512, -480], len: .16, move: 'drift', soft: true, speed: .03, push: .35 }); animal('squid', 8, { W: 10, y: [-512, -480], len: .55, move: 'squid', speed: .16, push: .7, flip: true }); animal('siphon', 2, { W: 24, y: [-514, -482], len: 11, move: 'chain', soft: true, speed: .05, push: -3 }); animal('sperm', 1, { hero: 'sperm', len: 14.5, move: 'whale' });
   animal('atolla', N(30), { W: 6.5, y: [-1122, -1088], len: .2, move: 'bell', speed: .03, push: .4 }); animal('angler', 8, { W: 4.6, y: [-1122, -1088], len: .19, speed: .03, push: .4 }); animal('gulper', 5, { W: 6.5, y: [-1122, -1088], len: .75, move: 'eel', speed: .1, push: .5 }); animal('vampire', 7, { W: 5.5, y: [-1122, -1088], len: .3, move: 'cape', speed: .05, push: .45, flip: true });
   animal('dumbo', 6, { W: 9, y: [-2397.5, -2391], len: .32, move: 'dumbo', speed: .06, push: .5 });
   // the sea floor at 2,400 metres: chimneys, smoke, tube worms, crabs

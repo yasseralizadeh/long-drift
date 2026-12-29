@@ -3,15 +3,13 @@
 // two players overlap by that much, which makes an endless loop without a seam.
 
 export const SOUNDS = [
-  { id: 'pads', name: 'Warm pads', note: 'Slow Lydian chords, no beat' },
-  { id: 'handpan', name: 'Handpan', note: 'Steel drum in D minor, steady rhythm' },
-  { id: 'santur', name: 'Santur', note: 'Hammered strings in the mode of Shur' },
-  { id: 'pulse', name: 'Slow pulse', note: 'Electronic, 80 bpm, soft kick' },
-  { id: 'strings', name: 'Strings', note: 'Low cellos, minor, cinematic' },
-  { id: 'flute', name: 'Bamboo flute', note: 'One breathy voice, long echoes' },
-  { id: 'piano', name: 'Night piano', note: 'Sparse notes, long decay' },
-  { id: 'bowls', name: 'Singing bowls', note: 'Long metal tones that beat' },
-  { id: 'choir', name: 'Choir', note: 'Wordless voices around you' },
+  { id: 'meditative', name: 'Meditative', note: 'Bowls, a low drone and one long breath' },
+  { id: 'cosmic', name: 'Cosmic', note: 'Vast slow strings, sub drone, starlight' },
+  { id: 'shamanic', name: 'Shamanic', note: 'Journey drum, rattle, didgeridoo, overtone voice' },
+  { id: 'psychedelic', name: 'Psychedelic', note: 'An endless climb, phasing echoes' },
+  { id: 'eastern', name: 'Eastern', note: 'Oud and ney in the mode of Shur' },
+  { id: 'classical', name: 'Classical', note: 'Satie, Gymnopedie No. 1' },
+  { id: 'lullaby', name: 'Harp', note: 'Bach, Prelude in C, slowly' },
   { id: 'none', name: 'Nature only', note: 'Wind, birds, sea' }
 ];
 const XF = 6, files = new Map();
@@ -19,7 +17,7 @@ const XF = 6, files = new Map();
 const load = id => { if (!files.has(id)) files.set(id, fetch(`audio/${id}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { files.delete(id); throw e; })); return files.get(id); };
 
 export class Sound {
-  constructor() { this.ctx = null; this.scape = 'pads'; this.place = 'gorge'; this.musicVol = .75; this.natureVol = .6; this.now = {}; this.dying = []; }
+  constructor() { this.ctx = null; this.scape = 'meditative'; this.place = 'gorge'; this.musicVol = .75; this.natureVol = .6; this.now = {}; this.dying = []; }
   prepare() { load(this.scape).catch(() => {}); load(this.place).catch(() => {}); }
 
   start() {

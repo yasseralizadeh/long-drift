@@ -1,7 +1,7 @@
 // Two zooms of the living small world, everything in the round and in proportion.
 // Stage one: 1 unit = 100 micrometres (copepods, water fleas, Volvox, amoebae). Stage two: 1 unit = 10 micrometres (cells, diatoms, bacteria).
-import { THREE, G, ss, rand, mat, ADD, scatter, merge } from './kit.js?v=1798519313';
-import { loft, tube, plate } from './sea.js?v=1798519313';
+import { THREE, G, ss, rand, mat, ADD, scatter, merge } from './kit.js?v=1798519692';
+import { loft, tube, plate } from './sea.js?v=1798519692';
 const sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2, OPT = { ...ADD, side: THREE.DoubleSide };
 const ball = (r, x, y, z, d = 2, sx = 1, sy = 1, sz = 1) => new THREE.IcosahedronGeometry(1, d).scale(r * sx, r * sy, r * sz).translate(x, y, z);
 
