@@ -1,7 +1,7 @@
 // Real terrain, streamed while you fly.
 // Shape: AWS Terrain Tiles (Mapzen/USGS elevation). Photos: USGS The National Map aerial imagery, public domain.
 // Nothing here is tied to one place: a Geo is any latitude, longitude and heading.
-import { THREE, G, mat, scatter, merge } from './kit.js';
+import { THREE, G, mat, scatter, merge } from './kit.js?v=1798508689';
 
 const EARTH = 40075016.68557849;
 const IMG = (z, x, y) => `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/${z}/${y}/${x}`;
@@ -86,7 +86,7 @@ export class Geo {
     const ou = (n.x % f) / f, ov = (n.y % f) / f, s = 2 ** -n.z, S = (u, v) => Geo.sample(H, ou + u / f, ov + v / f), e = Math.max(1 / N, f / 256), step = e * n.size; let sum = 0, land = !this.sea;
     for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
       const u = Math.min(1, Math.max(0, (i - 1) / N)), v = Math.min(1, Math.max(0, (j - 1) / N)), skirt = i === 0 || j === 0 || i === W - 1 || j === W - 1, k = j * W + i, h = S(u, v), [x, z] = this.local((n.x + u) * s, (n.y + v) * s);
-      let y = h; if (this.sea) { y = h > 0 ? h : h > -6 ? .25 : Math.max(-600, h * 30); if (h > -8) land = true; } sum += y;
+      let y = h; if (this.sea) { y = h > 0 ? h : h > -6 ? .25 : Math.max(-600, h * 30); if (h > 1.5) land = true; } sum += y;
       pos[k * 3] = x - n.cx; pos[k * 3 + 1] = y - (skirt ? n.size * .03 : 0); pos[k * 3 + 2] = z - n.cz; raw[k] = h;
       const de = (S(Math.min(1, u + e), v) - S(Math.max(0, u - e), v)) / (2 * step), dn = -(S(u, Math.min(1, v + e)) - S(u, Math.max(0, v - e))) / (2 * step), nx = -(de * this.ch - dn * this.sh), nz = de * this.sh + dn * this.ch, m = Math.hypot(nx, 1, nz);
       nor.set([nx / m, 1 / m, nz / m], k * 3); uv[k * 2] = u; uv[k * 2 + 1] = v;
