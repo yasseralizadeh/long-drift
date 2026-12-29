@@ -59,9 +59,9 @@ dialog{max-width:620px;width:calc(100% - 32px);max-height:80vh;overflow:auto;bor
 <li>Photos are cropped, recolored and shaped into relief for this flight. Built with three.js.</li>
 </ul><button id="cx">Close</button></dialog>
 <script type="module">
-import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798510653';
-import { buildWorld } from './world.js?v=1798510653';
-import { Sound, SOUNDS } from './sound.js?v=1798510653';
+import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798510798';
+import { buildWorld } from './world.js?v=1798510798';
+import { Sound, SOUNDS } from './sound.js?v=1798510798';
 
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
 const headset = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent) || params.has('hs'), phone = /Mobi|Android|iPhone/i.test(navigator.userAgent) && !headset;

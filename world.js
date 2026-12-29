@@ -1,7 +1,7 @@
 // One continuous trip. Every place is a "world"; a leg is a stretch of the route through one of them.
 // Crossings are physical: cloud, the water surface, the dark, a change of scale.
-import { THREE, G, lerp, ss, rand, noise2, fbm2, ridge2, noiseTexture, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798510653';
-import { Geo, GRADE, RIPPLE, bitmap, bmpTexture, merc } from './geo.js?v=1798510653';
+import { THREE, G, lerp, ss, rand, noise2, fbm2, ridge2, noiseTexture, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798510798';
+import { Geo, GRADE, RIPPLE, bitmap, bmpTexture, merc } from './geo.js?v=1798510798';
 
 export const PHOTO = {
   "volvoxA": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Volvox_sp._-_Microscopic_algae_%2835891780782%29.jpg/1280px-Volvox_sp._-_Microscopic_algae_%2835891780782%29.jpg",
