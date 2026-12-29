@@ -1,14 +1,14 @@
-import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798518969';
-import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798518969';
-import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798518969';
-import { buildSea } from './sea.js?v=1798518969';
-import { buildMicro } from './micro.js?v=1798518969';
-import { buildSpace } from './space.js?v=1798518969';
-import { PHOTO } from './photos.js?v=1798518969';
-import { bitmap, bmpTexture } from './earth.js?v=1798518969';
-import { noiseTexture } from './kit.js?v=1798518969';
-import { Sound, SOUNDS } from './sound.js?v=1798518969';
-import { CITIES } from './cities.js?v=1798518969';
+import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798519189';
+import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798519189';
+import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798519189';
+import { buildSea } from './sea.js?v=1798519189';
+import { buildMicro } from './micro.js?v=1798519189';
+import { buildSpace } from './space.js?v=1798519189';
+import { PHOTO } from './photos.js?v=1798519189';
+import { bitmap, bmpTexture } from './earth.js?v=1798519189';
+import { noiseTexture } from './kit.js?v=1798519189';
+import { Sound, SOUNDS } from './sound.js?v=1798519189';
+import { CITIES } from './cities.js?v=1798519189';
 
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
 const headset = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent) || params.has('hs'), phone = /Mobi|Android|iPhone/i.test(navigator.userAgent) && !headset;
@@ -71,6 +71,7 @@ const keys = {}; function flat(dt) { const k = dt * 1.5; if (keys.ArrowLeft) swi
 let W, cur = 0, t = 0, running = true, begun = false, want = null, wantA = 0, pace = 1, clock = 0, waiting = false, settle = 0, first = true;
 const leg = () => W.legs[cur], after = i => (i + 1) % W.legs.length, go = { yaw: 0, x: 0, y: 0, z: 0 }, free = { on: false, n: null, f: null, alt: 0, v: 0 }, vec = a => new THREE.Vector3(...a);
 function enter(i, at = 0, cut = false) {
+  if (params.has('still')) (window.trail ||= []).push([i, at, performance.now() | 0, String(new Error().stack).replace(/https?:\S+\//g, '').slice(0, 260)]); /*DBG*/
   const was = W.legs[cur]; cur = i; t = at; const L = leg(); free.on = false; $('rejoin').hidden = true; for (const k in W.worlds) W.worlds[k].visible = W.worlds[k] === L.group; if (L.world !== was.world || cut) Object.assign(go, { yaw: 0 }); Object.assign(go, { x: 0, y: 0, z: 0 }); Object.assign(swim, { turn: 0, rise: 0, ahead: 0 });
   if (L.earth) { W.E.at = null; if (cut || !was.earth) W.earth.snap(); } if (!cut && (L.in[0] === 'splash' || was.out[0] === 'splash')) snd.splash(); mark();
 }

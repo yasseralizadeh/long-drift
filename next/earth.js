@@ -2,7 +2,7 @@
 // Shape: Terrain Tiles on AWS (worldwide). Photos: USGS aerial imagery inside the United States,
 // Sentinel-2 cloudless 2016 by EOX (CC BY 4.0) everywhere else.
 // Positions are kept in double precision (Earth-centred); each tile is drawn relative to a moving local frame.
-import { THREE, G, mat, scatter, merge } from './kit.js?v=1798518969';
+import { THREE, G, mat, scatter, merge } from './kit.js?v=1798519189';
 
 export const R = 6371000; const PI = Math.PI, RAD = PI / 180;
 const EOX = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/GoogleMapsCompatible/${z}/${y}/${x}.jpg`;
@@ -157,7 +157,7 @@ const GROUND_F = `uniform sampler2D map,tNight; uniform vec3 uGain; uniform floa
     float lum=dot(t,vec3(.33)),h=(vR>0.?vR:0.); float w=max(1.-smoothstep(uRiver+.5,uRiver+3.,h),(1.-smoothstep(-9.,-1.5,vR))*smoothstep(.0,.03,t.b-t.r+.02)*smoothstep(.5,.3,lum));
     if(w>0.){ float far=1./(1.+L*.0009); vec2 r=ripple(vW.xz/uS,L)*1.5; vec3 M=normalize(U+vec3(r.x*.32*far,0.,r.y*.32*far)),Rr=reflect(V,M); Rr=mix(Rr,Rr+U*2.*max(0.,-dot(Rr,U)),1.); float f=.04+.96*pow(1.-max(dot(-V,M),0.),4.5); vec3 q=mix(vec3(.03,.085,.09),vec3(.045,.12,.12),texture2D(tN,vM*(5./8192.)).r); vec3 o=mix(q*(uSunC*.7+uHor*.4),sky(Rr),f*.9)+uSunC*pow(max(dot(Rr,uSun),0.),110.)*.75;
       vec3 sp=mix(vec3(.008,.03,.08),vec3(.01,.06,.12),smoothstep(-4000.,-100.,vR))*(day*2.+vec3(.55,.32,.3)*(1.-day))+uSunC*day*pow(max(dot(reflect(V,U),uSun),0.),26.)*.5; c=mix(c,mix(o,sp,uSpace),w); }
-    vec3 li=texture2D(tNight,vG).rgb; float lg=max(0.,li.r*1.25-li.b*.9); c+=vec3(1.,.72,.38)*pow(lg,1.25)*2.6*(1.-smoothstep(-.12,.06,dot(U,uSun)))*uNight*(.5+m);
+    vec3 li=texture2D(tNight,vG).rgb; float lg=max(0.,li.r*1.25-li.b*.9); c+=vec3(1.,.72,.38)*pow(lg,1.25)*2.6*(1.-smoothstep(-.12,.06,dot(U,uSun)))*uNight*(.5+m)*mix(.12,1.,uSpace);
     float mu=max(dot(-V,U),0.); vec3 lo=fogged(c,vW); c=mix(lo,mix(c,vec3(.34,.58,.95)*day,.05+.8*pow(1.-mu,3.4)),uSpace);
     gl_FragColor=vec4(grade(c),1.); }`;
 const TREE_V = `attribute vec4 aP; attribute vec3 aC; attribute float aK; uniform float uTreeR; varying vec3 vW,vN,vC; varying float vH,vS;

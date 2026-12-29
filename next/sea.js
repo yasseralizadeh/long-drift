@@ -1,6 +1,6 @@
 // Under the surface: reef, open water, the twilight zone, the midnight zone, a hydrothermal vent.
 // Every animal is a solid model at its real length, and only appears at depths where it lives.
-import { THREE, G, lerp, ss, rand, fbm2, ridge2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798518969';
+import { THREE, G, lerp, ss, rand, fbm2, ridge2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798519189';
 const sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2, DS = { side: THREE.DoubleSide };
 
 // ---- modelling: a body lofted through rings [z, halfWidth, up, down, y, x]; fins are thin plates

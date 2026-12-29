@@ -1,6 +1,6 @@
 // Everything you meet on and around the Earth: the Gorge and its meadow, the sea surface, clouds, sun, moon and night.
-import { THREE, G, lerp, ss, rand, fbm2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798518969';
-import { Earth, R as ER, V, GRADE, RIPPLE, bitmap, bmpTexture, dirOf, geoOf, headOf, headingOf, step } from './earth.js?v=1798518969';
+import { THREE, G, lerp, ss, rand, fbm2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798519189';
+import { Earth, R as ER, V, GRADE, RIPPLE, bitmap, bmpTexture, dirOf, geoOf, headOf, headingOf, step } from './earth.js?v=1798519189';
 const C = h => new THREE.Color(h), TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos;
 const PK = { top: 'uTop', hor: 'uHor', bot: 'uBot', sun: 'uSunC' };
 export function palette(frames) {
@@ -127,7 +127,7 @@ export async function buildEarth({ N, photo, own, loads, headset, phone }) {
   // place the world around a traveller at (n, alt); returns scale and head-down angle
   function place(P, leg, t, dt, free) {
     const far = Math.acos(Math.min(1, V.dot(P.n, E.n))) * ER; if (P.alt > 2000 || far > 25000) { E.anchor(P.n, P.f); E.at = null; } E.S = P.alt > 2000 ? 2000 / P.alt : 1; const S = E.S, w = E.toWorld(P.n, P.alt).map(v => v * S);
-    let o; if (!free && leg === 'gorge' && E.at === 'land') { pGorge(t / 160); o = readPal(); if (t > 100 && t < 146) o.fog *= 1.3; sunE = V.norm(E.dirToEarth(o.dir)); } else if (!free && leg === 'coast') { pCoast(t / 63); o = readPal(); const b = frame(beachN, beachF); sunE = V.norm(b(o.dir)); o.dir = E.dirToWorld(sunE); } else { if (!free) sunE = SUN; o = sky(P.alt, P.n); }
+    let o; if (!free && leg === 'gorge' && E.at === 'land') { pGorge(t / 160); o = readPal(); if (t > 100 && t < 146) o.fog *= 1.3; sunE = V.norm(E.dirToEarth(o.dir)); } else if (!free && leg === 'coast') { pCoast(t / 63); o = readPal(); const b = frame(beachN, beachF); sunE = V.norm(b(o.dir)); o.dir = E.dirToWorld(sunE); } else { sunE = SUN; if (free) { const e = V.dot(P.n, SUN), w = ss(3.5e5, 3e4, P.alt) * ss(.62, .3, e); if (w > 0) { let f = V.add(SUN, P.n, -e); if (V.len(f) < .05) f = P.f; sunE = V.norm(V.add(V.mul(SUN, 1 - w), V.add(V.mul(V.norm(f), .8), P.n, .6), w)); } } o = sky(P.alt, P.n); } // dive anywhere and the day comes with you
     light(o, dt); G.uFog.value /= S;
     const sp = ss(18e3, 1.3e5, P.alt), onSea = P.alt < 2000 && !(leg === 'gorge' && !free && E.at === 'land'); E.u.uS.value = S; E.u.uSpace.value = sp; E.u.uNight.value = 1; E.u.uLow.value = onSea ? 1 : 0; seaTop.visible = onSea; gulls.visible = onSea && P.alt < 400;
     const atLand = E.at === 'land', dl = Math.hypot(w[0], w[2]); land.visible = atLand && P.alt < 2000; siteMesh.visible = siteReady && dl < 3000; meadow.visible = dl < 230 && P.alt - base < 420; E.u.uSiteOn.value = atLand && siteReady ? 1 : 0; E.u.uSite.value.set(0, 0, 200, 0); E.u.uRiver.value = Math.acos(Math.min(1, V.dot(P.n, landN))) * ER < 6e4 ? 24.6 : -1e5;
