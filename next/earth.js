@@ -2,7 +2,7 @@
 // Shape: Terrain Tiles on AWS (worldwide). Photos: USGS aerial imagery inside the United States,
 // Sentinel-2 cloudless 2016 by EOX (CC BY 4.0) everywhere else.
 // Positions are kept in double precision (Earth-centred); each tile is drawn relative to a moving local frame.
-import { THREE, G, mat, scatter, merge } from './kit.js?v=1798519189';
+import { THREE, G, mat, scatter, merge } from './kit.js?v=1798519313';
 
 export const R = 6371000; const PI = Math.PI, RAD = PI / 180;
 const EOX = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/GoogleMapsCompatible/${z}/${y}/${x}.jpg`;
@@ -150,7 +150,7 @@ export const GRADE = `vec3 photo(vec3 a){ a*=vec3(1.16,1.04,.9)*1.45; float l=do
 const GROUND_V = `attribute float aRaw; attribute vec2 aG,aN; uniform vec4 uSite; uniform float uSiteOn,uLow,uS; varying vec3 vW,vN,vU3; varying vec2 vU,vG,vM; varying float vR;
   void main(){ vec3 up=normalize(vec3(0.,6371000.*uS,0.)+(modelMatrix*vec4(position,1.)).xyz); vec4 w=modelMatrix*vec4(position,1.); w.y-=uSiteOn*8.*(1.-smoothstep(150.,205.,length(w.xz-uSite.xy))); w.xyz+=up*uLow*(aRaw>0.?0.:aRaw>-6.?.25:-min(600.,-aRaw*30.)); vW=w.xyz; vN=mat3(modelMatrix)*normal; vU3=up; vU=uv; vR=aRaw; vG=aG; vM=aN; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const GROUND_F = `uniform sampler2D map,tNight; uniform vec3 uGain; uniform float uRiver,uS,uSpace,uNight; varying vec3 vW,vN,vU3; varying vec2 vU,vG,vM; varying float vR; ${GRADE} ${RIPPLE}
-  vec3 tone(vec3 a){ a*=uGain; float l=dot(a,vec3(.3,.55,.15)); return max(mix(vec3(l),a,1.06)-.01,0.); }
+  vec3 tone(vec3 a){ a*=uGain; float l=dot(a,vec3(.3,.55,.15)); a*=1.-.45*smoothstep(.28,.8,l); a=mix(a,vec3(dot(a,vec3(.33))),.3*smoothstep(.3,.7,l)); l=dot(a,vec3(.3,.55,.15)); return max(mix(vec3(l),a,1.06)-.01,0.); }
   void main(){ vec3 t=texture2D(map,vU).rgb,a=t,N=normalize(vN),U=normalize(vU3),V=vW-cameraPosition; float l=length(V); V/=l; float L=l/uS; // L: metres
     float n=texture2D(tN,vM*(90./8192.)).b,m=texture2D(tN,vM*(737./8192.)).b,near=1.-smoothstep(300.,2600.,L); a*=mix(1.,(.62+.76*n)*(.72+.56*m),near*.75); N=normalize(N+vec3(n-.5,0.,m-.5)*.5*near); vec3 c=sunlit(tone(a),N);
     float day=smoothstep(-.1,.22,dot(U,uSun)); c=mix(c,tone(a)*(day*(.35+.85*max(dot(N,uSun),0.))*1.15+vec3(.045,.066,.11)*(1.-day)),uSpace);

@@ -1,7 +1,7 @@
 // Space in two speeds. First the solar system: real maps, real sizes and distances, slow beside every world.
 // Then faster than light: stars, nebulae and galaxies as clouds of points taken from real photographs.
-import { THREE, G, lerp, ss, rand, noise2, mat, ADD, ALPHA, scatter } from './kit.js?v=1798519189';
-import { bitmap, bmpTexture, pixels } from './earth.js?v=1798519189';
+import { THREE, G, lerp, ss, rand, noise2, mat, ADD, ALPHA, scatter } from './kit.js?v=1798519313';
+import { bitmap, bmpTexture, pixels } from './earth.js?v=1798519313';
 const sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2, AU = 1.496e8, DS = { side: THREE.DoubleSide };
 const UN = 100; // kilometres per unit
 
