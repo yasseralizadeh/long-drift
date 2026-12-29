@@ -1,7 +1,7 @@
 // Real terrain, streamed while you fly.
 // Shape: AWS Terrain Tiles (Mapzen/USGS elevation). Photos: USGS The National Map aerial imagery, public domain.
 // Nothing here is tied to one place: a Geo is any latitude, longitude and heading.
-import { THREE, G, mat, scatter, merge } from './kit.js?v=1798508881';
+import { THREE, G, mat, scatter, merge } from './kit.js?v=1798510653';
 
 const EARTH = 40075016.68557849;
 const IMG = (z, x, y) => `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/${z}/${y}/${x}`;
