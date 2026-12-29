@@ -1,7 +1,7 @@
 // Real terrain, streamed while you fly.
 // Shape: AWS Terrain Tiles (Mapzen/USGS elevation). Photos: USGS The National Map aerial imagery, public domain.
 // Nothing here is tied to one place: a Geo is any latitude, longitude and heading.
-import { THREE, G, mat, scatter, merge } from './kit.js?v=1798508689';
+import { THREE, G, mat, scatter, merge } from './kit.js?v=1798508881';
 
 const EARTH = 40075016.68557849;
 const IMG = (z, x, y) => `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/${z}/${y}/${x}`;
@@ -69,8 +69,8 @@ export class Geo {
     if (this.tick % 12 === 1) ahead.forEach((q, i) => { for (const r of this.roots(q)) this.visit(r, q, i + 1, false); });
     this.pump(); if (this.tick % 200 === 0) this.sweep();
   }
-  request(p, pr) { this.tick++; for (const r of this.roots(p)) this.visit(r, p, pr, false); this.pump(); }
-  ready(p) { if (this.done.length) this.finish(this.done.shift()); const L = this.roots(p); let ok = 0; for (const r of L) if (r.mesh || r.dead) ok++; return ok / L.length; }
+  request(p, pr) { this.tick++; for (const r of this.roots(p)) { this.want(r, pr); this.visit(r, p, pr + .001, false); } this.pump(); }
+  ready(p) { for (let i = 0; i < 2 && this.done.length; i++) this.finish(this.done.shift()); const L = this.roots(p); let ok = 0; for (const r of L) if (r.mesh || r.dead) ok++; return ok / L.length; }
   pump() {
     while (this.busy < 10 && this.queue.size) {
       let b = null; for (const q of this.queue.values()) if (!b || q.pr < b.pr) b = q; this.queue.delete(b.n.k); const n = b.n; n.loading = true; this.busy++;

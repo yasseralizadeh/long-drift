@@ -71,23 +71,24 @@ export const ADD = { transparent: true, depthWrite: false, blending: THREE.Addit
 export const ALPHA = { transparent: true, depthWrite: false };
 
 // ---- terrain: one repeating height map, drawn as nested grids that follow you
+export const CAP = { float: false }; // set by the page when the device can filter float textures
 export class Terrain {
-  constructor(size, amp, N, fn) {
+  constructor(size, amp, N, fn, base = 0) {
     this.size = size; this.amp = amp; this.N = N; const h = this.h = new Float32Array(N * N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) h[j * N + i] = fn((i + .5) / N, (j + .5) / N);
-    const d = new Uint16Array(N * N * 4), F = THREE.DataUtils.toHalfFloat, st = size / N, w = i => (i + N) % N;
+    const d = CAP.float ? new Float32Array(N * N * 4) : new Uint16Array(N * N * 4), F = CAP.float ? v => v : THREE.DataUtils.toHalfFloat, st = size / N, w = i => (i + N) % N;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const c = h[j * N + i], l = h[j * N + w(i - 1)], r = h[j * N + w(i + 1)], b = h[w(j - 1) * N + i], f = h[w(j + 1) * N + i], k = (j * N + i) * 4;
       const nx = (l - r) / (2 * st), nz = (b - f) / (2 * st), m = Math.hypot(nx, 1, nz);
-      d[k] = F(c / amp); d[k + 1] = F(nx / m); d[k + 2] = F(nz / m); d[k + 3] = F(Math.max(-1, Math.min(1, (l + r + b + f - 4 * c) / st)));
+      d[k] = F((c - base) / amp); d[k + 1] = F(nx / m); d[k + 2] = F(nz / m); d[k + 3] = F(Math.max(-1, Math.min(1, (l + r + b + f - 4 * c) / st)));
     }
-    this.u = { tH: { value: tex(d, N, N, THREE.HalfFloatType, false) }, uT: { value: size }, uAmp: { value: amp } };
+    this.u = { tH: { value: tex(d, N, N, CAP.float ? THREE.FloatType : THREE.HalfFloatType, false) }, uBase: { value: base / amp }, uT: { value: size }, uAmp: { value: amp }, uO: { value: new THREE.Vector2() } };
   }
-  y(x, z) {
+  y(x, z) { x -= this.u.uO.value.x; z -= this.u.uO.value.y;
     const N = this.N, u = x / this.size * N - .5, v = z / this.size * N - .5, i = Math.floor(u), j = Math.floor(v), w = i => ((i % N) + N) % N, g = (a, b) => this.h[w(b) * N + w(a)];
     return lerp(lerp(g(i, j), g(i + 1, j), u - i), lerp(g(i, j + 1), g(i + 1, j + 1), u - i), v - j);
   }
-  mesh(step, colour, cells = 112, levels = 3) { // colour: GLSL body that sets c from vW,N,hN(height 0..1),cv
+  mesh(step, colour, cells = 112, levels = 3, extra = {}, decl = '') { // colour: GLSL body that sets c from vW,N,hN(height 0..1),cv
     const g = new THREE.PlaneGeometry(cells, cells, cells, cells).rotateX(-Math.PI / 2), group = new THREE.Group();
     for (let l = 0; l < levels; l++) {
       const st = step * 3 ** l;
@@ -95,15 +96,15 @@ export class Terrain {
         void main(){ vec2 o=floor(uCam.xz/(uS*2.)+.5)*uS*2.; vec2 p=position.xz*uS+o; float h=terr(p).r*uAmp;
           float m=max(abs(p.x-uCam.x),abs(p.y-uCam.z)); if(uIn>0.) h-=(1.-smoothstep(uIn*.82,uIn*.97,m))*uS*1.6;
           vW=vec3(p.x,h,p.y); gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.); }`,
-      `${TERR} varying vec3 vW;
+      `${TERR} ${decl} varying vec3 vW;
         void main(){ vec4 t=terr(vW.xz); vec3 N=normalize(vec3(t.g,sqrt(max(0.,1.-t.g*t.g-t.b*t.b)),t.b)); float hN=t.r,cv=t.a; vec3 c; ${colour}
-          gl_FragColor=vec4(grade(fogged(c,vW)),1.); }`, { ...this.u, uS: { value: st }, uIn: { value: l ? cells / 2 * st / 3 : 0 } }));
+          gl_FragColor=vec4(grade(fogged(c,vW)),1.); }`, { ...this.u, ...extra, uS: { value: st }, uIn: { value: l ? cells / 2 * st / 3 : 0 } }));
       m.frustumCulled = false; m.renderOrder = -l; group.add(m);
     }
     return group;
   }
 }
-export const TERR = `uniform sampler2D tH; uniform float uT,uAmp; vec4 terr(vec2 p){ return texture2D(tH,p/uT); }`;
+export const TERR = `uniform sampler2D tH; uniform float uT,uAmp; uniform float uBase; uniform vec2 uO; vec4 terr(vec2 p){ vec4 t=texture2D(tH,(p-uO)/uT); t.r+=uBase; return t; }`;
 
 // ---- scattered copies: geometry g repeated n times; aO = position in tile 0..1 (xyz) + seed
 export function scatter(g, n, material, three = false) {

@@ -1,9 +1,9 @@
 # Long Drift
 
-A slow flight through nature for a VR headset or a flat screen. Static files, no build step: serve the folder over https (GitHub Pages works) and open it in the headset browser.
+One unbroken flight for a VR headset or a flat screen: the real Columbia River Gorge, a summit meadow, the Oregon coast, a reef and the deep sea, single cells, orbit and deep space. Static files, no build step: serve over https and open in the headset browser. Round one is kept in `/v1`.
 
-- Trigger or pinch: next sound. Grip: next place.
-- `?q=0.3` to `?q=1` sets the amount of scenery detail.
-- `world.js` the seven places, `sound.js` the generated sound, `kit.js` shared shaders and terrain, `index.html` the page and VR controls.
+- Right pinch or trigger: next sound. Hold the left one and move that hand: steer. Grip: next place.
+- `?q=0.3` to `?q=1` sets the amount of detail.
+- `geo.js` streams real terrain (USGS photos, AWS Terrain Tiles) for any latitude, longitude and heading. `world.js` is the route. `sound.js` generates the music and nature sound. `kit.js` holds shared shaders.
 
-Uses three.js (see THREE-LICENSE.txt).
+Image and model credits are in the page under Credits. Uses three.js (see THREE-LICENSE.txt).
