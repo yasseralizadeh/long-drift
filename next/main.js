@@ -1,14 +1,14 @@
-import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798518696';
-import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798518696';
-import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798518696';
-import { buildSea } from './sea.js?v=1798518696';
-import { buildMicro } from './micro.js?v=1798518696';
-import { buildSpace } from './space.js?v=1798518696';
-import { PHOTO } from './photos.js?v=1798518696';
-import { bitmap, bmpTexture } from './earth.js?v=1798518696';
-import { noiseTexture } from './kit.js?v=1798518696';
-import { Sound, SOUNDS } from './sound.js?v=1798518696';
-import { CITIES } from './cities.js?v=1798518696';
+import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798518969';
+import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798518969';
+import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798518969';
+import { buildSea } from './sea.js?v=1798518969';
+import { buildMicro } from './micro.js?v=1798518969';
+import { buildSpace } from './space.js?v=1798518969';
+import { PHOTO } from './photos.js?v=1798518969';
+import { bitmap, bmpTexture } from './earth.js?v=1798518969';
+import { noiseTexture } from './kit.js?v=1798518969';
+import { Sound, SOUNDS } from './sound.js?v=1798518969';
+import { CITIES } from './cities.js?v=1798518969';
 
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
 const headset = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent) || params.has('hs'), phone = /Mobi|Android|iPhone/i.test(navigator.userAgent) && !headset;

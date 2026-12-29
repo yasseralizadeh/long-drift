@@ -1,6 +1,6 @@
 // Everything you meet on and around the Earth: the Gorge and its meadow, the sea surface, clouds, sun, moon and night.
-import { THREE, G, lerp, ss, rand, fbm2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798518696';
-import { Earth, R as ER, V, GRADE, RIPPLE, bitmap, bmpTexture, dirOf, geoOf, headOf, headingOf, step } from './earth.js?v=1798518696';
+import { THREE, G, lerp, ss, rand, fbm2, mat, ADD, ALPHA, Terrain, TERR, scatter, merge, blob, ribbon } from './kit.js?v=1798518969';
+import { Earth, R as ER, V, GRADE, RIPPLE, bitmap, bmpTexture, dirOf, geoOf, headOf, headingOf, step } from './earth.js?v=1798518969';
 const C = h => new THREE.Color(h), TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos;
 const PK = { top: 'uTop', hor: 'uHor', bot: 'uBot', sun: 'uSunC' };
 export function palette(frames) {

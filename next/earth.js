@@ -2,7 +2,7 @@
 // Shape: Terrain Tiles on AWS (worldwide). Photos: USGS aerial imagery inside the United States,
 // Sentinel-2 cloudless 2016 by EOX (CC BY 4.0) everywhere else.
 // Positions are kept in double precision (Earth-centred); each tile is drawn relative to a moving local frame.
-import { THREE, G, mat, scatter, merge } from './kit.js?v=1798518696';
+import { THREE, G, mat, scatter, merge } from './kit.js?v=1798518969';
 
 export const R = 6371000; const PI = Math.PI, RAD = PI / 180;
 const EOX = (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/GoogleMapsCompatible/${z}/${y}/${x}.jpg`;
