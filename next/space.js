@@ -1,22 +1,23 @@
 // Space in two speeds. First the solar system: real maps, real sizes and distances, slow beside every world.
 // Then faster than light: stars, nebulae and galaxies as clouds of points taken from real photographs.
-import { THREE, G, lerp, ss, rand, noise2, mat, ADD, ALPHA, scatter } from './kit.js?v=1798518500';
-import { bitmap, bmpTexture, pixels } from './earth.js?v=1798518500';
+import { THREE, G, lerp, ss, rand, noise2, mat, ADD, ALPHA, scatter } from './kit.js?v=1798518696';
+import { bitmap, bmpTexture, pixels } from './earth.js?v=1798518696';
 const sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2, AU = 1.496e8, DS = { side: THREE.DoubleSide };
 const UN = 100; // kilometres per unit
 
 // along the flight line, in kilometres from Earth: out past Mercury, close by the Sun, then to Neptune
 const B = [ // name, map, radius, distance along the line, side (x,y as shares of pass distance), pass distance in radii, axial tilt, glow
-  ['moon', 1737, 384400, .72, -.34, 2.9, .1], ['venus', 6052, .28 * AU, -.74, -.2, 2.9, .05, [.95, .8, .5]], ['mercury', 2440, .61 * AU, .72, -.25, 2.9, 0], ['sun', 696000, AU, -.6, -.6, 2.35, .12], ['mars', 3390, 2.52 * AU, .74, -.2, 2.8, .44, [.9, .55, .4]],
-  ['jupiter', 69911, 6.2 * AU, -.78, -.16, 2.75, .05, [.9, .75, .6]], ['saturn', 58232, 10.58 * AU, .84, -.36, 3.7, .47, [.95, .85, .6]], ['uranus', 25362, 20.2 * AU, -.76, -.1, 3., 1.7, [.55, .9, .95]], ['neptune', 24622, 31.1 * AU, .74, -.15, 2.9, .5, [.35, .55, 1.]]];
-const PH = [.2, .034], phi = t => PH[0] * t + PH[1] * t * t * t, dphi = t => PH[0] + 3 * PH[1] * t * t; // how the flight eases away from a world
-const inv = x => { let a = 0, b = 14; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; phi(m) < x ? a = m : b = m; } return (a + b) / 2; };
+  ['moon', 1737, 384400, .72, -.34, 2.5, .1], ['venus', 6052, .28 * AU, -.74, -.2, 2.5, .05, [.95, .8, .5]], ['mercury', 2440, .61 * AU, .72, -.25, 2.5, 0], ['sun', 696000, AU, -.6, -.6, 2.35, .12], ['mars', 3390, 2.52 * AU, .74, -.2, 2.5, .44, [.9, .55, .4]],
+  ['jupiter', 69911, 6.2 * AU, -.78, -.16, 2.4, .05, [.9, .75, .6]], ['saturn', 58232, 10.58 * AU, .84, -.36, 3.7, .47, [.95, .85, .6]], ['uranus', 25362, 20.2 * AU, -.76, -.1, 2.5, 1.7, [.55, .9, .95]], ['neptune', 24622, 31.1 * AU, .74, -.15, 2.5, .5, [.35, .55, 1.]]];
+const PH = [.115, .0135], phi = t => PH[0] * t + PH[1] * t * t * t, dphi = t => PH[0] + 3 * PH[1] * t * t; // how the flight eases away from a world
+const inv = x => { let a = 0, b = 24; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; phi(m) < x ? a = m : b = m; } return (a + b) / 2; };
 
+const AIM = 1.55; // each flight slows down while its world is still ahead of you, not when it is already beside you
 export async function buildSpace({ N, photo, loads, headset, PHOTO }) {
   // ================= the solar system
   const sg = new THREE.Group(), bodies = [], light = { value: new THREE.Vector3() }; let clock = 0; const plan = [];
-  B.forEach((b, i) => { const p = b[5] * b[1]; if (i) { const q = B[i - 1], gap = b[2] - q[2], pq = q[5] * q[1]; clock += inv(Math.asinh(gap / 2 / pq)) + inv(Math.asinh(gap / 2 / p)); } else clock = inv(Math.asinh((b[2] - 9e3) / p)); plan.push({ t: clock, z: b[2], p }); });
-  const len = clock + 6.4;
+  B.forEach((b, i) => { const p = b[5] * b[1], z = b[2] - AIM * p; if (i) { const q = B[i - 1], pq = q[5] * q[1], gap = z - (q[2] - AIM * pq); clock += inv(Math.asinh(gap / 2 / pq)) + inv(Math.asinh(gap / 2 / p)); } else clock = inv(Math.asinh((z - 9e3) / p)); plan.push({ t: clock, z, p }); });
+  const len = clock + 9.5;
   const along = t => { let i = 0; while (i < plan.length - 1 && t > plan[i].t + inv(Math.asinh((plan[i + 1].z - plan[i].z) / 2 / plan[i].p))) i++; const a = plan[i], d = t - a.t; return a.z + Math.sign(d) * a.p * Math.sinh(phi(Math.abs(d))); };
   const VS = `varying vec3 vN,vP,vW; varying vec2 vU; void main(){ vP=position; vU=vec2(uv.x,1.-uv.y); vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`, sph = new THREE.SphereGeometry(1, 128, 80);
   for (const [name, r, z, sx, sy, pd, tilt, glow] of B) {

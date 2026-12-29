@@ -1,14 +1,14 @@
-import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798518500';
-import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798518500';
-import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798518500';
-import { buildSea } from './sea.js?v=1798518500';
-import { buildMicro } from './micro.js?v=1798518500';
-import { buildSpace } from './space.js?v=1798518500';
-import { PHOTO } from './photos.js?v=1798518500';
-import { bitmap, bmpTexture } from './earth.js?v=1798518500';
-import { noiseTexture } from './kit.js?v=1798518500';
-import { Sound, SOUNDS } from './sound.js?v=1798518500';
-import { CITIES } from './cities.js?v=1798518500';
+import { THREE, G, CAP, ss, lerp } from './kit.js?v=1798518696';
+import { V, dirOf, geoOf, step as walk, R as ER } from './earth.js?v=1798518696';
+import { buildEarth, skyDome, setPal, palette, track } from './globe.js?v=1798518696';
+import { buildSea } from './sea.js?v=1798518696';
+import { buildMicro } from './micro.js?v=1798518696';
+import { buildSpace } from './space.js?v=1798518696';
+import { PHOTO } from './photos.js?v=1798518696';
+import { bitmap, bmpTexture } from './earth.js?v=1798518696';
+import { noiseTexture } from './kit.js?v=1798518696';
+import { Sound, SOUNDS } from './sound.js?v=1798518696';
+import { CITIES } from './cities.js?v=1798518696';
 
 const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
 const headset = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent) || params.has('hs'), phone = /Mobi|Android|iPhone/i.test(navigator.userAgent) && !headset;
@@ -211,7 +211,7 @@ try {
     { id: 'warp', name: 'Galaxies', world: 'warp', len: space.warpLen, go: space.warpLen - 14, yaw: 0, near: .3, unit: () => 60, room: [600, 400, 400], pitch: () => 0, place: () => 'space', in: ['dark', 1.4], out: ['light', 6], pos: () => warpP, pal: t => { warpP = space.warp(t); setPal({ ...VOID, stars: .9 * (1 - ss(1, 8, t)) }); }, next: 0 }
   ];
   W = { legs, worlds, dome, E, earth, sea, micro, space, id: Object.fromEntries(legs.map((l, i) => [l.id, i])) }; for (const L of legs) L.group = worlds[L.world]; solarG.add(space.mw); scene.add(dome, ...Object.values(worlds));
-  const mwHome = () => { const g = leg().world === 'warp' ? warpG : solarG; if (space.mw.parent !== g) g.add(space.mw); space.mw.position.copy(rig.position); }; const st = step; W.tick = mwHome;
+  const mwHome = () => { const L = leg(), g = L.earth ? scene : L.world === 'warp' ? warpG : solarG; if (L.earth) space.uMW.value = .42 * G.uStars.value * ss(6e4, 6e5, lastP?.alt || 0); space.mw.visible = space.uMW.value > .01; if (space.mw.parent !== g) g.add(space.mw); space.mw.position.copy(rig.position); }; const st = step; W.tick = mwHome;
   $('places').innerHTML = legs.map((l, i) => l.hidden ? '' : `<button data-i="${i}">${l.name}</button>`).join(''); $('sounds').innerHTML = SOUNDS.map((s, i) => `<button data-i="${i}" title="${s.note}">${s.name}</button>`).join('');
   $('places').onclick = e => { const b = e.target.closest('button'); if (b) jump(+b.dataset.i); }; $('sounds').onclick = e => { const b = e.target.closest('button'); if (b) sound(+b.dataset.i); };
   const q = [...loads], total = q.length; window.drift = { photos: 0, total, renderer, scene, camera, rig, W, snd, swim, go, free, menu, lap, stroke, step(dt) { step(dt); mwHome(); }, enter, jump, skip, takeOver, dirOf, geoOf, get state() { return { cur, id: leg().id, t, wantA, waiting, settle, clock, free: free.on, alt: lastP?.alt, at: lastP && geoOf(lastP.n).map(v => +v.toFixed(3)), yaw: go.yaw, xr: renderer.xr.isPresenting }; }, set begun(x) { begun = x; }, draw() { renderer.render(scene, camera); } };
